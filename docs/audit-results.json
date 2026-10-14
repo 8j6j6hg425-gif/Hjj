@@ -1,15 +1,20 @@
 {
-  "at": "2026-10-14T05:59:44.855Z",
+  "at": "2026-10-14T07:26:34.390Z",
   "results": [
     {
       "ok": true,
-      "name": "no horizontal overflow at 390px: onboarding",
+      "name": "persistent Instagram shell (header, stories row, floating nav): onboarding",
+      "detail": "true,true,true"
+    },
+    {
+      "ok": true,
+      "name": "creator onboarding (18+ attested, language picker)",
       "detail": ""
     },
     {
       "ok": true,
-      "name": "creator onboarding (18+ attested)",
-      "detail": ""
+      "name": "persistent Instagram shell (header, stories row, floating nav): home",
+      "detail": "true,true,true"
     },
     {
       "ok": true,
@@ -18,73 +23,93 @@
     },
     {
       "ok": true,
-      "name": "pitch composer has a big mic button",
-      "detail": "Web Speech API present"
+      "name": "stepper shows Cast → Style → Idea → Generate → Premiere → Share",
+      "detail": "Cast → Style → Idea → Generate → Premiere → Share"
     },
     {
       "ok": true,
-      "name": "mic tap shows recording indicator or actionable guidance (never a dead end)",
-      "detail": "Microphone access is off for this site. In Safari tap “aA” › Website Settings › Microphone"
-    },
-    {
-      "ok": true,
-      "name": "no horizontal overflow at 390px: pitch composer",
-      "detail": ""
-    },
-    {
-      "ok": true,
-      "name": "Director asked guided questions in a DM thread",
-      "detail": "8 Director messages before writing"
-    },
-    {
-      "ok": true,
-      "name": "series bible + per-episode scripts generated",
-      "detail": "Don't Go to the Lighthouse"
-    },
-    {
-      "ok": true,
-      "name": "no horizontal overflow at 390px: director chat",
-      "detail": ""
-    },
-    {
-      "ok": true,
-      "name": "plain-language revision (\"make it scarier\") regenerates the scripts",
-      "detail": ""
-    },
-    {
-      "ok": true,
-      "name": "copyrighted IP is refused with an original redirect",
-      "detail": "I can't build episodes on Star Wars — that's someone else's copyrighted world. B"
-    },
-    {
-      "ok": true,
-      "name": "scripts approved",
-      "detail": ""
-    },
-    {
-      "ok": true,
-      "name": "no horizontal overflow at 390px: project cast tab",
-      "detail": ""
-    },
-    {
-      "ok": true,
-      "name": "touch targets ≥32px (44pt hit areas) on project page",
-      "detail": ""
+      "name": "persistent Instagram shell (header, stories row, floating nav): cast step",
+      "detail": "true,true,true"
     },
     {
       "ok": true,
       "name": "celebrities / public figures are refused",
-      "detail": "I can't put Taylor Swift in your movie. Pocket Premiere only casts rea"
+      "detail": "I can’t put Taylor Swift in your movie. Pocket Premiere only casts rea"
     },
     {
       "ok": true,
       "name": "invite opens the native SMS composer with a prefilled approval link",
-      "detail": "sms:15550104477&body=Ava%20wants%20to%20cast%20you%20as%20Ma…"
+      "detail": "sms:15550104477&body=Ava%20wants%20to%20cast%20you%20in%20%E…"
+    },
+    {
+      "ok": true,
+      "name": "invited friend appears in the stories row (pending ring)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: cast step",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "touch targets ≥32px (44pt hit areas): cast step",
+      "detail": ""
     },
     {
       "ok": true,
       "name": "unapproved face cannot be fetched for rendering",
       "detail": "HTTP 403"
+    },
+    {
+      "ok": true,
+      "name": "six styles with live animation-art previews",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: style step",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "mic tap shows a recording indicator or actionable guidance (never a dead end)",
+      "detail": "Microphone access is off for this site. In Safari tap “aA” › Website Settings › Microphone"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: idea step",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "persistent Instagram shell (header, stories row, floating nav): Director chat",
+      "detail": "true,true,true"
+    },
+    {
+      "ok": true,
+      "name": "Director expands the idea into a series bible + scripts; the cast become the characters",
+      "detail": "The Last Light"
+    },
+    {
+      "ok": true,
+      "name": "answers to the Director’s questions are used (twist)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "render starts automatically the moment the script exists, with a persistent progress banner",
+      "detail": "Rendering The Last Light · Ep 1 of 2Painting animation-style scene art 5/10 · 44"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: Director chat",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "persistent Instagram shell (header, stories row, floating nav): consent page",
+      "detail": "true,true,true"
     },
     {
       "ok": true,
@@ -98,13 +123,13 @@
     },
     {
       "ok": true,
-      "name": "timestamped consent receipt stored (photo hash, device fingerprint, scope)",
+      "name": "consent receipt stores hashes of all 4 photos + device fingerprint + scope",
       "detail": ""
     },
     {
       "ok": true,
-      "name": "async render job with step-by-step progress finished",
-      "detail": ""
+      "name": "both episodes rendered automatically, in order",
+      "detail": "Ep1:ready Ep2:ready"
     },
     {
       "ok": true,
@@ -113,28 +138,63 @@
     },
     {
       "ok": true,
-      "name": "Ep 1 structure: cold open → title → opening credits → 3 acts → cliffhanger → end card",
+      "name": "Ep 1: cold open → title → opening credits → 3 acts → cliffhanger → end card",
       "detail": ""
     },
     {
       "ok": true,
-      "name": "only the approved face renders; uncast roles are silhouettes",
+      "name": "approved face renders with all 4 approved photos (rotated across scenes)",
+      "detail": "4 photos"
+    },
+    {
+      "ok": true,
+      "name": "roles without an approved person render as silhouettes / original characters",
       "detail": ""
     },
     {
       "ok": true,
-      "name": "scene art assets served",
-      "detail": "10 frames"
+      "name": "scene art is served as 3 parallax layers (bg / mid / fg)",
+      "detail": "10 shots"
+    },
+    {
+      "ok": true,
+      "name": "scene art is labelled animation-art (never photorealistic)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Ep 2 opens with a “previously on” recap",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "“make the lighthouse scene scarier” edits only the matching scenes (no rebuild)",
+      "detail": "7/20 shots changed, title kept"
+    },
+    {
+      "ok": true,
+      "name": "“give Maya more lines” gives her a bigger part",
+      "detail": "8 → 15 lines"
+    },
+    {
+      "ok": true,
+      "name": "each refinement re-renders automatically",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "copyrighted IP is refused with an original redirect",
+      "detail": "I can’t build episodes on Star Wars — that’s someone else’s copyrighted world. B"
+    },
+    {
+      "ok": true,
+      "name": "persistent Instagram shell (header, stories row, floating nav): premieres feed",
+      "detail": "true,true,true"
     },
     {
       "ok": true,
       "name": "tap plays the episode",
       "detail": ""
-    },
-    {
-      "ok": true,
-      "name": "playback advances on the audio clock",
-      "detail": "34.3%"
     },
     {
       "ok": true,
@@ -158,17 +218,22 @@
     },
     {
       "ok": true,
+      "name": "persistent Instagram shell (header, stories row, floating nav): share step",
+      "detail": "true,true,true"
+    },
+    {
+      "ok": true,
       "name": "Share is locked with a live checklist until approval is unanimous",
       "detail": "0 of 1 approved"
     },
     {
       "ok": true,
       "name": "server refuses share links without unanimous approval",
-      "detail": "HTTP 423"
+      "detail": ""
     },
     {
       "ok": true,
-      "name": "cast member approves sharing from their own device",
+      "name": "cast member approves sharing from their own phone",
       "detail": ""
     },
     {
@@ -183,27 +248,27 @@
     },
     {
       "ok": true,
+      "name": "persistent Instagram shell (header, stories row, floating nav): public share viewer",
+      "detail": "true,true,true"
+    },
+    {
+      "ok": true,
       "name": "shared link plays for someone outside the group",
       "detail": ""
     },
     {
       "ok": true,
       "name": "MP4 export works",
-      "detail": "90.1 s, h264+aac, 720×1280, 7.1 MB"
+      "detail": "90.1 s, h264+aac, 720×1280, 6.7 MB"
     },
     {
       "ok": true,
-      "name": "cast member proposes the next episode; Director drafts it",
+      "name": "cast member proposes the next episode; the Director drafts it",
       "detail": ""
     },
     {
       "ok": true,
-      "name": "creator approves the sequel → Ep 3 added",
-      "detail": ""
-    },
-    {
-      "ok": true,
-      "name": "Ep 2 opens with a \"previously on\" recap and runs 90 s",
+      "name": "approved sequel becomes Ep 3 and renders automatically",
       "detail": ""
     },
     {
@@ -213,23 +278,13 @@
     },
     {
       "ok": true,
-      "name": "touch targets ≥32px (44pt hit areas) on home feed",
+      "name": "touch targets ≥32px (44pt hit areas): home feed",
       "detail": ""
     },
     {
       "ok": true,
-      "name": "revocation is immediate: face blocked, published episodes flagged",
-      "detail": "photo HTTP 403"
-    },
-    {
-      "ok": true,
-      "name": "shared link dies when consent is revoked",
-      "detail": "HTTP 410"
-    },
-    {
-      "ok": true,
-      "name": "per-project audit trail records consent, renders, shares, exports, revocation",
-      "detail": ""
+      "name": "persistent Instagram shell (header, stories row, floating nav): profile",
+      "detail": "true,true,true"
     },
     {
       "ok": true,
@@ -238,8 +293,163 @@
     },
     {
       "ok": true,
-      "name": "no horizontal overflow at 390px: privacy",
+      "name": "revocation is immediate: every approved photo blocked, published episodes flagged",
+      "detail": "photo HTTP 403"
+    },
+    {
+      "ok": true,
+      "name": "shared link dies when consent is revoked",
       "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "the Director recasts the role for future renders",
+      "detail": "Riley, The Keeper, Alex"
+    },
+    {
+      "ok": true,
+      "name": "per-project audit trail: consent, photos, renders, shares, exports, revocation, recast",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "UI renders in en",
+      "detail": "Enter the studio"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: onboarding (en)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "UI renders in es",
+      "detail": "Entrar al estudio"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: onboarding (es)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "UI renders in fr",
+      "detail": "Entrer dans le studio"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: onboarding (fr)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "UI renders in de",
+      "detail": "Ins Studio"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: onboarding (de)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "UI renders in pt",
+      "detail": "Entrar no estúdio"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: onboarding (pt)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "UI renders in ja",
+      "detail": "スタジオに入る"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: onboarding (ja)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "UI renders in ko",
+      "detail": "스튜디오 입장"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: onboarding (ko)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "UI renders in zh",
+      "detail": "进入片场"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: onboarding (zh)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "UI renders in yue",
+      "detail": "入片場"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: onboarding (yue)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Director converses in Japanese",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Japanese project: bible, scripts and dialogue are written in Japanese",
+      "detail": "ザ・作戦"
+    },
+    {
+      "ok": true,
+      "name": "Japanese episode: TTS voices ja-JP and on-screen text localized",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: premieres (ja)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "detects Instagram’s in-app browser on the cast step (invites use the share sheet)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "idea step explains the mic is blocked here (no dead control)",
+      "detail": "Instagram blocks the mic here — tap the mic for options that work."
+    },
+    {
+      "ok": true,
+      "name": "voice fallbacks offered: keyboard dictation, voice-memo upload, open in Safari",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "keyboard dictation fallback focuses the idea field",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "a stalled render fails with a real timeout and a clear reason",
+      "detail": "Timed out after 1 s — tap retry."
+    },
+    {
+      "ok": true,
+      "name": "retry re-queues the render",
+      "detail": "running"
     },
     {
       "ok": true,
@@ -256,9 +466,7 @@
     "[creator] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
     "[creator] Failed to load resource: the server responded with a status of 403 (Forbidden)",
     "[friend] Failed to load resource: the server responded with a status of 403 (Forbidden)",
-    "[creator] request failed: http://localhost:8790/api/cast/cst_Gt3Pg6YWbXMl/photo?t=KhbRRGEpR6PqLMWUbczIRvlk961IlpD_ net::ERR_ABORTED",
     "[creator] Failed to load resource: the server responded with a status of 423 (Locked)",
-    "[creator] Failed to load resource: the server responded with a status of 403 (Forbidden)",
-    "[creator] request failed: http://localhost:8790/api/cast/cst_Gt3Pg6YWbXMl/photo?t=KhbRRGEpR6PqLMWUbczIRvlk961IlpD_ net::ERR_ABORTED"
+    "[creator] Failed to load resource: the server responded with a status of 403 (Forbidden)"
   ]
 }

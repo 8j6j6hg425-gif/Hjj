@@ -1,0 +1,416 @@
+0|Só para maiores de 18. Nada de celebridades, figuras públicas ou de quem não aprovou — a pessoa da foto tem que dizer sim pelo próprio celular.
+1|Alguém do elenco retirou o consentimento. Este episódio foi sinalizado e não pode ser compartilhado até ser renderizado de novo sem essa pessoa.
+2|Sobre este episódio
+3|Sobre este episódio: o Pocket Premiere v1 cria animatics cinematográficos — cenas em arte de animação estilizada com movimento de câmera em parallax, cartões de personagem com as fotos aprovadas do seu elenco, vozes de texto para fala e trilha original. Não é vídeo fotorrealista de ninguém. O renderizador fica atrás de uma interface (RendererSeam: renderer/index.js no app, pipeline/jobs.js no servidor) para que um modelo real de geração de vídeo possa substituí-lo na v2.
+4|Ato I
+5|Ato II
+6|Ato III
+7|Atividade
+8|Adicione 3–5 fotos
+9|Adicione um comentário…
+10|Adicione uma foto de perfil (opcional)
+11|Adicionar elenco
+12|Adicionar mais fotos
+13|Adicione as fotos pelo celular com que você aprovou
+14|Adicione a ideia principal
+15|Monte seu elenco
+16|Adicione sua ideia primeiro
+17|Adicionado como próximo episódio — renderizando agora
+18|Permitir compartilhar fora do grupo
+19|Permitir compartilhar fora do grupo.
+20|Um episódio só sai do grupo quando todas as pessoas que aparecem nele dizem sim. Qualquer um pode dizer não.
+21|Renderizador de animatics v1 (canvas no navegador, parallax de 3 camadas)
+22|Cenários em arte de animação, 3 camadas de parallax (procedural; nenhum modelo de imagem conectado)
+23|Responda ao Diretor…
+24|Qualquer filme de {name}
+25|Aprovar
+26|Aprove primeiro e depois adicione suas fotos
+27|Aprove você mesmo — o mesmo fluxo dos seus amigos.
+28|Aprovar compartilhamento
+29|Aprovar — sou eu
+30|Aprovou compartilhar
+31|Aprovado em {date} · {n} fotos · toque para gerenciar ou revogar
+32|Aprovado ✓
+33|Aprovado. Recibo de consentimento salvo.
+34|Arco · {n} × 90 s
+35|Montando a estreia
+36|Registro de auditoria
+37|Voltar
+38|Montando a lista de planos de 90 segundos
+39|Fecho
+40|Elenco
+41|Elenco e consentimento
+42|Elenco e amigos
+43|Me escalar
+44|Personagens
+45|Escolhendo as vozes dos personagens
+46|Conferindo os recibos de consentimento
+47|Escolher foto
+48|Escolha o estilo
+49|Diretor Claude
+50|Gancho
+51|Abertura → Título → Créditos iniciais
+52|Comentário
+53|Comentários
+54|Confirme que a foto é você
+55|Confirme que esta foto é você
+56|Consentimento dado — recibo {r}, alcance {scope}, foto {hash}…
+57|Recibo de consentimento
+58|Consentimento revogado
+59|{friend} revogou o consentimento — {n} episódio(s) sinalizado(s)
+60|Continuar
+61|Continuar a história
+62|Continuar as etapas
+63|Continue a história
+64|Convertendo para MP4…
+65|Copiar link
+66|Criar convite
+67|Uso de dados
+68|Dados e consentimento
+69|Recusar
+70|Recusar este papel? Seu rosto não será usado.
+71|Recusou compartilhar
+72|Recusado — papel reescalado
+73|Excluir conta
+74|Excluir sua conta? Todos os seus consentimentos são revogados na hora.
+75|Ângulos e expressões diferentes. Elas ficam guardadas no seu recibo de consentimento e se alternam entre cenas e exportações. Revogar apaga todas.
+76|Diretor
+77|Chat com o Diretor
+78|Chats com o Diretor
+79|Rascunho do Diretor
+80|Fechar
+81|Nome de exibição
+82|Pronto — MP4 de {mb} MB.
+83|Baixar MP4
+84|Rascunho
+85|Imagine. Escale seus amigos. Estreie hoje à noite.
+86|OU TODO MUNDO APROVA OU FICA NO GRUPO
+87|Cada amigo aprova o próprio rosto por SMS e pode revogar quando quiser — renders futuros param e episódios publicados são sinalizados.
+88|Cada estilo tem seu visual, sua música e seus títulos.
+89|Editar foto
+90|Encerramento
+91|Digite o número que vai receber o convite por SMS
+92|Entrar no estúdio
+93|Ep {n} renderizado
+94|Os episódios dos seus grupos aparecem aqui assim que são renderizados.
+95|Os episódios são renderizados automaticamente assim que o Diretor escreve o roteiro.
+96|Episódios em que você aparece
+97|Cada consentimento, revogação, render, compartilhamento e exportação deste projeto, do mais recente ao mais antigo.
+98|Todo mundo aprovou compartilhar
+99|Ou todo mundo aprova ou fica no grupo.
+100|Todo mundo deste episódio aprovou. Você pode compartilhar fora do grupo.
+101|A exportação grava o animatic em tempo real (90 s): imagem, trilha, efeitos e legendas embutidas, alternando as fotos aprovadas do seu elenco. As vozes usam o motor de fala do seu aparelho, que os navegadores não conseguem gravar — tocam no app, mas não no arquivo.
+102|Rostos
+103|Sinalizado
+104|Sinalizado — alguém do elenco revogou o consentimento
+105|Sinalizado: alguém do elenco revogou o consentimento. O rosto está bloqueado e este episódio não pode sair do grupo.
+106|Sinalizado: alguém do elenco revogou o consentimento. O rosto não aparece mais e o compartilhamento está desligado.
+107|Nome do seu amigo
+108|Mais engraçado
+109|Gerar
+110|Gerar com o Diretor
+111|Me dá outra versão
+112|Dá mais falas para {name}
+113|Pronto. Edite o que quiser ou toque no microfone para acrescentar.
+114|Ainda não decidiu
+115|Início
+116|Quantos episódios de 90 segundos?
+117|Como usamos os dados
+118|Não ouvi nada. Toque no microfone e comece a falar.
+119|Ideia
+120|No Safari: toque em Compartilhar e depois em “Adicionar à Tela de Início”.
+121|Em desenvolvimento
+122|Navegador interno detectado.
+123|Dentro do grupo:
+124|Instalar o app
+125|Convidar um amigo
+126|Convite copiado — cole numa mensagem
+127|Convite criado para {friend} ({phone})
+128|Convite recusado
+129|Convide seus amigos primeiro. Cada um recebe um SMS, vê a foto exata e aprova o próprio rosto. Só aparecem rostos aprovados.
+130|Link do convite copiado
+131|Convidar mais pessoas
+132|Convite não encontrado
+133|Convite pronto.
+134|Convite enviado — aguardando
+135|A pessoa convidada trocou a foto
+136|Ele bloqueia o microfone nos sites, então aqui vão opções que funcionam:
+137|Vão me perguntar a cada episódio — e qualquer pessoa num episódio pode mantê-lo no grupo.
+138|Tenho 18 anos ou mais.
+139|Sou a pessoa desta foto e estou aprovando eu mesmo.
+140|Entrar
+141|Manter no grupo
+142|Manter no grupo
+143|Idioma
+144|Últimos 4 dígitos do número que recebeu este SMS
+145|Curtir
+146|Recursos de imagem são só para maiores de 18
+147|Recursos de imagem são só para maiores de 18 na v1
+148|Link copiado — cole onde quiser
+149|Ouvindo…
+150|A transcrição ao vivo não está disponível neste navegador. Toque na caixa de texto e use o ditado 🎤 do teclado.
+151|Carregando estreia…
+152|Carregando…
+153|Bloqueado até todo mundo aprovar:
+154|Bloqueado até todo mundo do episódio aprovar o compartilhamento
+155|Fechando o roteiro
+156|Exportar MP4
+157|MP4 exportado
+158|Deixa mais engraçado
+159|Deixa mais assustador
+160|Faça o seu
+161|Faça seu próprio filme
+162|Gerenciar meu consentimento
+163|Marcado como não compartilhável
+164|Marcado como não compartilhável fora do grupo
+165|Marcado como não compartilhável — seus episódios ficam no grupo
+166|Marcado como compartilhável
+167|Mande mensagem ao Diretor
+168|Mande mensagem ao Diretor…
+169|O acesso ao microfone está bloqueado. Clique no cadeado da barra de endereço › Microfone › Permitir e toque no microfone de novo.
+170|O microfone está desligado para este site. No Safari toque em “aA” › Ajustes do Site › Microfone › Permitir e toque no microfone de novo.
+171|Mais ação
+172|Filmes
+173|Meus consentimentos
+174|Meu estúdio
+175|Nome
+176|Gravação MP4 nativa quando o navegador permite. A conversão no servidor não está disponível (ffmpeg não instalado).
+177|Gravação MP4 nativa quando o navegador permite; o resto é convertido para MP4 H.264 no servidor.
+178|Novo filme
+179|Outra versão
+180|Ideia do próximo episódio
+181|Próximo: Ideia
+182|Próximo: Estilo
+183|Este servidor não tem chave de IA, então o Diretor escreve com modelos prontos. Adicione ANTHROPIC_API_KEY para mudar para o Claude.
+184|Ainda sem elenco — o Diretor vai inventar personagens
+185|Ainda sem elenco.
+186|Ainda sem comentários. Comece a conversa.
+187|Você ainda não aparece em nenhum episódio. Vamos avisar quando um estrear.
+188|Nenhum rosto neste episódio
+189|Nenhum microfone encontrado. Veja se está conectado e se outro app não está usando.
+190|Ainda sem filmes.
+191|Ainda sem estreias
+192|Ainda sem roteiro.
+193|Não curtiu a foto? Use uma sua
+194|Nada por enquanto. Aprovações, novos episódios, comentários e ideias de continuação aparecem aqui.
+195|Agora toque no 🎤 do teclado para ditar
+196|Desligado = todo episódio em que você aparece fica no grupo, aconteça o que acontecer.
+197|Diretor offline
+198|Diretor offline (modelos prontos)
+199|Só rostos aprovados são renderizados, sempre.
+200|Só membros do elenco com recibo de consentimento válido, alternando as fotos aprovadas. Os outros aparecem como silhuetas.
+201|Só quem aparece neste episódio pode aprovar o compartilhamento
+202|Só este filme
+203|Abrir minha página de aprovação
+204|Abrir o Diretor
+205|Abrir o filme
+206|Abra este link no celular com que você aprovou para adicionar fotos.
+207|Abra este link no celular com que você aprovou para ver os episódios.
+208|Ou abra no seu navegador:
+209|Trilha original
+210|Pintando cenas em estilo animação
+211|A foto precisa ser JPEG, PNG ou WebP
+212|Foto trocada
+213|Escolha um nome de exibição
+214|Escolha um estilo primeiro
+215|Escolha um estilo primeiro.
+216|Sugerir
+217|Sugira o próximo episódio. O Diretor escreve e quem criou o filme aprova.
+218|Assistir {title} episódio {n}
+219|Animatic do Pocket Premiere
+220|O Pocket Premiere v1 é para maiores de 18 porque usa fotos de pessoas reais.
+221|O Pocket Premiere v1 é só para maiores de 18.
+222|Publicar
+223|Estreia
+224|Estreias
+225|Anteriormente → Abertura → Título
+226|Link privado copiado
+227|Link privado criado
+228|Perfil
+229|Foto de perfil adicionada
+230|Projeto criado
+231|Na fila
+232|Renderizando de novo com o roteiro mais recente…
+233|Reagir
+234|Gravar MP4 de 90 segundos
+235|Gravar um clipe
+236|Gravando MP4… mantenha esta tela aberta.
+237|Gravando… mantenha esta tela aberta. O servidor vai converter para MP4.
+238|Gravando… {s} / 90 s
+239|Ajustar com o Diretor
+240|Remover
+241|Remover {name}? O rosto é bloqueado e o Diretor reescala o papel.
+242|Removido
+243|{friend} removido
+244|O render falhou
+245|O render falhou: {title} · Ep {n}
+246|Renderizado
+247|Renderizador
+248|Renderizando {title} · Ep {n} de {total}
+249|Renderizando…
+250|Reenviar
+251|Tentar de novo
+252|Revogar consentimento
+253|Revogar o consentimento? Seu rosto é bloqueado na hora em todos os renders futuros, e episódios publicados com você são sinalizados.
+254|Revogado — papel reescalado
+255|Revogado. {n} episódio(s) sinalizado(s).
+256|Revoga todos os seus consentimentos e sinaliza os episódios em que você aparece
+257|Papel reescalado: {from} → {to}
+258|Salvar MP4
+259|Mais assustador
+260|Arte das cenas
+261|Compondo trilha e efeitos
+262|Roteiro
+263|Os roteiros são escritos pelo Claude.
+264|Foto escolhida
+265|Enviar
+266|Envie 3–5 fotos suas
+267|Envie por SMS. Nada é renderizado até a pessoa aprovar.
+268|Enviar SMS
+269|Enviar ao Diretor
+270|Enviado para quem criou o filme aprovar.
+271|Continuação aprovada
+272|Continuação recusada
+273|Ideias de continuação
+274|Continuação sugerida
+275|Bíblia da série
+276|Transcrição no servidor pronta
+277|Cenário · tom · reviravolta
+278|Ajustes
+279|Compartilhar
+280|Compartilhar convite…
+281|Compartilhar fora do grupo
+282|O compartilhamento libera quando um episódio estiver renderizado.
+283|Compartilhar…
+284|Compartilhar fora do grupo só libera quando todas as pessoas que aparecem neste episódio dizem sim. Qualquer um pode dizer não.
+285|Sair neste aparelho
+286|Sair? Este aparelho vai perder o acesso a esta conta.
+287|Pular por enquanto
+288|Algo deu errado do nosso lado.
+289|Algo deu errado.
+290|O reconhecimento de voz precisa da Siri e do Ditado. Ative Ajustes › Geral › Teclado › Ativar Ditado — ou toque no 🎤 do teclado.
+291|O reconhecimento de voz precisa de conexão. Tente de novo ou toque no 🎤 do teclado para ditar.
+292|Com {names}
+293|Comece seu filme
+294|Começando
+295|Etapa {n} de 6
+296|Etapas
+297|Parar gravação
+298|Estúdio
+299|Estilo
+300|Tirar foto
+301|Falar
+302|Fale ou escreva — pode ser do jeito que vier. O Diretor preenche cada lacuna com cenas, diálogos e reviravoltas.
+303|Fale ou escreva sua ideia… “Meus amigos ficam presos num farol e a luz acende sozinha”
+304|Toque para ver o roteiro e os planos
+305|Toque para assistir com som
+306|Toque para falar
+307|Diga ao Diretor o que mudar — “deixa a cena do farol mais assustadora”
+308|Links de SMS podem não abrir no {app}, então os convites usam o menu de compartilhar do seu celular.
+309|O Diretor
+310|O Diretor está escrevendo o rascunho…
+311|O Diretor ainda está escrevendo — só um instante.
+312|O Diretor está escrevendo
+313|O Diretor está escrevendo…
+314|O app, o Diretor, as vozes e o ditado seguem o seu idioma.
+315|A foto que apareceria
+316|O estilo fica fixo depois que o roteiro existe — peça outra versão ao Diretor.
+317|Celular da pessoa (o convite chega aqui por SMS)
+318|Foto da pessoa
+319|A pessoa vai ver exatamente esta foto antes de aprovar. Ela fica privada até ela dizer sim.
+320|Este navegador não consegue gravar um formato de vídeo compatível.
+321|Este navegador não consegue gravar vídeo do app (falta MediaRecorder / captura de canvas). Tente o Safari 14.5+ ou o Chrome.
+322|Este episódio ainda não foi renderizado.
+323|Esta foto exata apareceria nos cartões de personagem e nos créditos dos episódios deste filme — animatics em arte de animação, não vídeo real.
+324|Sou eu.
+325|Esta estreia não está mais compartilhada
+326|Esses dígitos não batem com o número que recebeu este convite
+327|Títulos e créditos
+328|A estreia de hoje é sua
+329|Transcrevendo…
+330|A transcrição falhou.
+331|Reviravolta
+332|Filme sem título
+333|Até 6 pessoas no elenco por filme na v1.
+334|Enviar um áudio
+335|Usar o ditado do teclado
+336|Usuário
+337|Ver todos os {n} comentários
+338|Entrada de voz
+339|A entrada de voz parou. Toque no microfone para tentar de novo.
+340|Notas de voz
+341|Notas de voz precisam de transcrição no servidor, que não está configurada aqui. Toque na caixa de texto e use o ditado 🎤 do teclado.
+342|Enviar áudio precisa de transcrição no servidor, que não está configurada aqui.
+343|Vozes
+344|Esperando a pessoa abrir o convite
+345|Assistir
+346|Assistir Ep {n}
+347|Assista à nossa estreia 🎬
+348|O que acontece depois? ex.: “Maya encontra um segundo farol do outro lado da ilha”
+349|O que guardamos e por quê
+350|Quando seus amigos escalarem você e você aprovar, seus recibos de consentimento ficam aqui — revogue quando quiser.
+351|Onde meu rosto pode ser usado?
+352|Quem você vai escalar?
+353|Você
+354|Você também pode digitar ou usar o ditado 🎤 do teclado.
+355|Você pode aprovar o compartilhamento episódio por episódio
+356|Você pode revogar quando quiser por este link: renders futuros param na hora e episódios publicados são sinalizados.
+357|Você recusou este papel
+358|Parece que você está offline. Confira a conexão e tente de novo.
+359|Sua conta está ligada a este aparelho
+360|Você decide: este episódio pode sair do grupo?
+361|A voz do seu aparelho, no idioma do episódio
+362|Seu rosto está bloqueado em todos os renders futuros, e os episódios em que você aparecia foram sinalizados. Não precisa fazer mais nada.
+363|Seu rosto não vai aparecer. O Diretor reescalou o papel. Não precisa fazer mais nada.
+364|Sua ideia
+365|Seu filme
+366|A ideia do seu filme
+367|Seu nome
+368|Suas fotos ({n})
+369|Sua foto de perfil é só seu avatar — nunca é usada em episódios. Rostos só aparecem depois que a pessoa aprova por SMS.
+370|Você está no elenco
+371|Você está neste episódio
+372|Você está no navegador interno do {app}.
+373|todos os projetos de {name}
+374|aprovado
+375|como {character}
+376|elenco
+377|recusado
+378|aparelho
+379|todo o elenco e a equipe já veem no feed.
+380|O ffmpeg não está instalado no servidor, então o áudio enviado não pode ser decodificado.
+381|iPhone: Compartilhar › Adicionar à Tela de Início
+382|convidado
+383|filmes
+384|original
+385|pendente
+386|foto
+387|fotos
+388|estreias
+389|recibo
+390|removido
+391|revogado
+392|alcance
+393|atuando
+394|toque em ••• (canto superior direito) › “Abrir no navegador externo” / “Abrir no Safari”. Lá o microfone funciona.
+395|toque em ⋮ (canto superior direito) › “Abrir no navegador”. Lá o microfone funciona.
+396|toque ■ para parar
+397|roteiros por modelo
+398|só este projeto
+399|usuário
+400|direção na vibe
+401|escrevendo
+402|você
+403|seu elenco
+404|O {app} bloqueia o microfone aqui — toque no microfone para ver opções que funcionam.
+405|{a} criados · {b} atuando
+406|{a} de {b} aprovado
+407|{a} de {b} aprovaram compartilhar
+408|{name} está fazendo um filme de {style}
+409|{name} quer escalar você num filme no Pocket Premiere 🎬 Veja a foto exata e aprove (ou recuse): {link}
+410|{name} quer escalar você no filme
+411|{n} foto(s) aprovada(s)
+412|{n} foto(s) extra adicionada(s) ao recibo de consentimento
+413|{n} na fila
+414|{n} curtidas
+415|{n} fotos salvas no seu recibo

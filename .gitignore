@@ -4,3 +4,6 @@ data/
 *.log
 docs/audit-export.mp4
 docs/test-face.png
+.tmp/
+docs/test-face-*.png
+docs/.timeout-data/

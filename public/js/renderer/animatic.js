@@ -49,15 +49,34 @@ function rr(g, x, y, w, h, r) {
   g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath();
 }
 
+// Line wrapping that works for spaced scripts AND for Chinese/Japanese/Korean
+// (CJK characters can break anywhere; overlong words are split by character).
+const CJK = /[\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uac00-\ud7af]/;
+function tokens(text) {
+  const out = [];
+  for (const part of String(text).split(/(\s+)/)) {
+    if (!part) continue;
+    if (/^\s+$/.test(part)) { out.push(' '); continue; }
+    if (CJK.test(part)) { for (const ch of part) out.push(ch); } else out.push(part);
+  }
+  return out;
+}
 function wrap(g, text, maxW) {
-  const words = String(text).split(/\s+/);
   const lines = [];
   let cur = '';
-  for (const w of words) {
-    const test = cur ? `${cur} ${w}` : w;
-    if (g.measureText(test).width > maxW && cur) { lines.push(cur); cur = w; } else cur = test;
+  for (const tok of tokens(text)) {
+    if (tok === ' ') { if (cur) cur += ' '; continue; }
+    const test = cur + tok;
+    if (g.measureText(test).width <= maxW || !cur.trim()) {
+      if (g.measureText(test).width > maxW && !cur.trim()) {
+        // a single token longer than the line: split it by character
+        let piece = '';
+        for (const ch of tok) { if (g.measureText(piece + ch).width > maxW && piece) { lines.push(piece); piece = ch; } else piece += ch; }
+        cur = piece;
+      } else cur = test;
+    } else { lines.push(cur.trim()); cur = tok; }
   }
-  if (cur) lines.push(cur);
+  if (cur.trim()) lines.push(cur.trim());
   return lines;
 }
 
@@ -73,8 +92,10 @@ export class AnimaticRenderer {
     this.style = manifest.style;
     this.segments = manifest.timeline.segments;
     this.duration = manifest.duration;
-    this.art = {};
+    this.artSrc = {};
+    this.artCache = new Map();
     this.photos = {};
+    this.S = { episode: 'EPISODE {n}', previously: 'PREVIOUSLY ON', tbc: 'To be continued…', starring: 'STARRING', featuring: 'FEATURING', writtenBy: 'WRITTEN BY', directedBy: 'DIRECTED BY', playedBy: 'played by {name}', original: 'original character', silhouette: 'recast — face not approved', continue: 'Continue the story  ➜', made: 'Made with Pocket Premiere', animatic: 'Animatic: animated art + motion, not real video', starringLine: 'Starring {names}', as: 'as {character}', ...(manifest.strings || {}) };
     this.offset = 0;
     this.playing = false;
     this.ended = false;
@@ -85,17 +106,36 @@ export class AnimaticRenderer {
   }
 
   async load(onProgress) {
+    // Art: 3 parallax layers per shot (bg sky / mid scene / fg atmosphere). The
+    // decoded SVGs are kept; bitmaps are rasterized lazily with a small LRU so
+    // memory stays low on mid-range phones.
     const urls = Object.entries(this.m.art || {});
     let done = 0;
-    const total = urls.length + Object.keys(this.m.characters).length + 1;
+    const chars = Object.values(this.m.characters);
+    const total = urls.length + chars.length + 1;
     const step = () => onProgress?.(++done / total);
     await Promise.all([
-      ...urls.map(async ([k, url]) => { const img = await loadImage(url); if (img) this.art[k] = rasterize(img, W, H); step(); }),
-      ...Object.values(this.m.characters).map(async (ch) => { const img = ch.photo ? await loadImage(ch.photo) : null; if (img) this.photos[ch.name] = circleCrop(img); step(); }),
+      ...urls.map(async ([k, layers]) => {
+        const set = typeof layers === 'string' ? { mid: layers } : layers;
+        const imgs = {};
+        await Promise.all(Object.entries(set).map(async ([name, url]) => { imgs[name] = await loadImage(url); }));
+        this.artSrc[k] = imgs;
+        step();
+      }),
+      ...chars.map(async (ch) => {
+        const list = ch.photos || (ch.photo ? [ch.photo] : []);
+        const imgs = (await Promise.all(list.map(loadImage))).filter(Boolean);
+        if (imgs.length) this.photos[ch.name] = imgs.map((i) => circleCrop(i));
+        step();
+      }),
       (async () => { try { await Promise.all([document.fonts.load(`64px "${this.style.font}"`), document.fonts.load('40px "Bebas Neue"')]); } catch { /* font fallback */ } step(); })(),
     ]);
-    const key = this.art[this.m.keyArt] || Object.values(this.art)[0];
-    if (key) { const tiny = canvas(27, 48); tiny.getContext('2d').drawImage(key, 0, 0, 27, 48); this.blurKey = tiny; }
+    const keyLayers = this.layers(this.m.keyArt) || this.layers(Object.keys(this.artSrc)[0]);
+    if (keyLayers) {
+      const tiny = canvas(27, 48); const tg = tiny.getContext('2d');
+      for (const name of ['bg', 'mid', 'fg']) if (keyLayers[name]) tg.drawImage(keyLayers[name], 0, 0, 27, 48);
+      this.blurKey = tiny;
+    }
     this.grain = canvas(160, 160);
     const gg = this.grain.getContext('2d');
     const id = gg.createImageData(160, 160);
@@ -181,7 +221,25 @@ export class AnimaticRenderer {
     this.opts.onEnd?.();
   }
 
-  destroy() { this.pause(); this.art = {}; this.photos = {}; }
+  destroy() { this.pause(); this.artSrc = {}; this.artCache.clear(); this.photos = {}; }
+
+  // Rasterize a shot's layers on demand (LRU of 6 shots).
+  layers(key) {
+    if (!key) return null;
+    let l = this.artCache.get(key);
+    if (l) { this.artCache.delete(key); this.artCache.set(key, l); return l; }
+    const src = this.artSrc[key];
+    if (!src) return null;
+    l = {};
+    if (src.bg) l.bg = rasterize(src.bg, W / 2, H / 2);
+    if (src.mid) l.mid = rasterize(src.mid, W, H);
+    if (src.fg) l.fg = rasterize(src.fg, W * 0.75, H * 0.75);
+    this.artCache.set(key, l);
+    while (this.artCache.size > 6) this.artCache.delete(this.artCache.keys().next().value);
+    return l;
+  }
+
+  fmtS(key, vars = {}) { return String(this.S[key] ?? key).replace(/\{(\w+)\}/g, (m, k) => (vars[k] !== undefined ? vars[k] : m)); }
 
   get audioStream() { return this.score?.streamDest?.stream || null; }
 
@@ -213,10 +271,10 @@ export class AnimaticRenderer {
   caseT(s) { return this.style.titleCase === 'upper' ? String(s).toUpperCase() : s; }
 
   drawArt(key, camera, p, alpha = 1) {
-    const img = this.art[key];
+    const L = this.layers(key);
     const g = this.g;
     g.globalAlpha = alpha;
-    if (!img) {
+    if (!L) {
       const gr = g.createLinearGradient(0, 0, 0, H);
       gr.addColorStop(0, this.style.palette.sky[0]); gr.addColorStop(1, this.style.palette.sky[2]);
       g.fillStyle = gr; g.fillRect(0, 0, W, H); g.globalAlpha = 1; return;
@@ -231,8 +289,18 @@ export class AnimaticRenderer {
       case 'tilt-up': s = 1.22; dy = lerp(-0.07, 0.07, e) * H; break;
       default: s = lerp(1.1, 1.18, e); dx = lerp(-0.02, 0.03, e) * W; dy = lerp(0.02, -0.02, e) * H;
     }
-    const w = W * s, h = H * s;
-    g.drawImage(img, (W - w) / 2 + dx, (H - h) / 2 + dy, w, h);
+    // Parallax: the sky drifts least, the scene follows the camera, the
+    // foreground atmosphere moves most — real depth from layered art.
+    const layer = (img, depth, extra) => {
+      if (!img) return;
+      const sc = 1 + (s - 1) * depth + extra;
+      const w = W * sc, h = H * sc;
+      g.drawImage(img, (W - w) / 2 + dx * depth, (H - h) / 2 + dy * depth, w, h);
+    };
+    g.imageSmoothingEnabled = true;
+    layer(L.bg, 0.45, 0.04);
+    layer(L.mid, 1, 0);
+    layer(L.fg, 1.7, 0.06);
     g.globalAlpha = 1;
   }
 
@@ -251,6 +319,7 @@ export class AnimaticRenderer {
     if (!shot) return null;
     const p = clamp01((t - shot.start) / shot.dur);
     const prev = shots[idx - 1];
+    if (p > 0.5 && shots[idx + 1]) this.layers(shots[idx + 1].artKey);
     const fadeIn = clamp01((t - shot.start) / 0.5);
     if (prev && fadeIn < 1) this.drawArt(prev.artKey, prev.camera, 1, 1);
     this.drawArt(shot.artKey, shot.camera, p, prev ? fadeIn : 1);
@@ -316,7 +385,9 @@ export class AnimaticRenderer {
     // portrait
     const cx = cardX + 66, cy = top + 62, r = 44;
     g.beginPath(); g.arc(cx, cy, r + 5, 0, Math.PI * 2); g.fillStyle = ch.color; g.fill();
-    const ph = this.photos[ch.name];
+    const list = this.photos[ch.name];
+    // Rotate the cast member's approved photos across scenes.
+    const ph = list ? list[(Math.round(shot.start * 10) + shot.dialogue.indexOf(line)) % list.length] : null;
     if (ph) g.drawImage(ph, cx - r, cy - r, r * 2, r * 2);
     else {
       g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = '#151515'; g.fill();
@@ -327,7 +398,7 @@ export class AnimaticRenderer {
     g.fillStyle = ch.color; g.font = '800 30px -apple-system, "SF Pro Text", Roboto, sans-serif';
     g.fillText(ch.name, cx + r + 22, top + 56);
     g.fillStyle = 'rgba(255,255,255,0.6)'; g.font = '500 22px -apple-system, "SF Pro Text", Roboto, sans-serif';
-    g.fillText(ch.actor ? `played by ${ch.actor}` : ch.blocked ? 'face not approved — silhouette' : 'original character', cx + r + 22, top + 88);
+    g.fillText(ch.actor ? this.fmtS('playedBy', { name: ch.actor }) : ch.blocked ? this.fmtS('silhouette') : this.fmtS('original'), cx + r + 22, top + 88);
     g.fillStyle = '#fff'; g.font = '600 33px -apple-system, "SF Pro Text", Roboto, sans-serif';
     const typedLines = wrap(g, typed, cardW - 60).slice(0, 3);
     typedLines.forEach((l, i) => g.fillText(l, cardX + 30, top + 150 + i * 42));
@@ -373,7 +444,7 @@ export class AnimaticRenderer {
     g.globalAlpha = ease((p - 0.35) / 0.25);
     g.fillStyle = pal.accent; g.fillRect(W / 2 - 40, H * 0.44 + lines.length * size * 0.55 + 18, 80, 4);
     g.fillStyle = '#fff'; g.font = '400 42px "Bebas Neue", Impact, sans-serif';
-    g.fillText(`EPISODE ${this.m.number}`, W / 2, H * 0.44 + lines.length * size * 0.55 + 74);
+    g.fillText(this.fmtS('episode', { n: this.m.number }), W / 2, H * 0.44 + lines.length * size * 0.55 + 74);
     g.fillStyle = 'rgba(255,255,255,0.75)'; g.font = 'italic 500 28px -apple-system, Georgia, serif';
     g.fillText(`“${this.m.title}”`, W / 2, H * 0.44 + lines.length * size * 0.55 + 116);
     g.restore();
@@ -383,10 +454,10 @@ export class AnimaticRenderer {
     if (this._credits) return this._credits;
     const c = this.m.credits;
     const cards = [{ label: '', big: c.production }];
-    for (const s of c.starring) cards.push({ label: 'STARRING', big: s.actor, small: `as ${s.character}`, photo: s.character });
-    if (!c.starring.length && c.originals.length) cards.push({ label: 'FEATURING', big: c.originals.slice(0, 3).join(' · ') });
-    cards.push({ label: 'WRITTEN BY', big: c.writtenBy });
-    cards.push({ label: 'DIRECTED BY', big: c.directedBy });
+    for (const s of c.starring) cards.push({ label: this.fmtS('starring'), big: s.actor, small: this.fmtS('as', { character: s.character }), photo: s.character });
+    if (!c.starring.length && c.originals.length) cards.push({ label: this.fmtS('featuring'), big: c.originals.slice(0, 3).join(' · ') });
+    cards.push({ label: this.fmtS('writtenBy'), big: c.writtenBy });
+    cards.push({ label: this.fmtS('directedBy'), big: c.directedBy });
     this._credits = cards;
     return cards;
   }
@@ -403,9 +474,10 @@ export class AnimaticRenderer {
     g.save(); g.globalAlpha = a; g.textAlign = 'center';
     let y = H * 0.46;
     if (card.photo && this.photos[card.photo]) {
+      const phs = this.photos[card.photo];
       const r = 92;
       g.beginPath(); g.arc(W / 2, y - 150, r + 6, 0, Math.PI * 2); g.fillStyle = this.style.palette.accent; g.fill();
-      g.drawImage(this.photos[card.photo], W / 2 - r, y - 150 - r, r * 2, r * 2);
+      g.drawImage(phs[Math.floor(p * phs.length) % phs.length], W / 2 - r, y - 150 - r, r * 2, r * 2);
       y += 20;
     }
     if (card.label) { g.fillStyle = this.style.palette.accent; g.font = '400 34px "Bebas Neue", Impact, sans-serif'; g.fillText(card.label.split('').join(String.fromCharCode(8202)), W / 2, y); }
@@ -425,7 +497,7 @@ export class AnimaticRenderer {
     g.fillStyle = 'rgba(0,0,0,0.45)'; g.fillRect(0, 0, W, H);
     g.save(); g.textAlign = 'center';
     g.fillStyle = this.style.palette.accent; g.font = '400 40px "Bebas Neue", Impact, sans-serif';
-    g.fillText('PREVIOUSLY ON', W / 2, H * 0.2);
+    g.fillText(this.fmtS('previously'), W / 2, H * 0.2);
     g.fillStyle = '#fff'; g.font = this.font(58); g.fillText(this.caseT(this.m.seriesTitle), W / 2, H * 0.2 + 70);
     if (seg.text) {
       g.font = '500 30px -apple-system, Roboto, sans-serif';
@@ -451,7 +523,7 @@ export class AnimaticRenderer {
     if (seg.kind !== 'button') {
       g.globalAlpha = ease((p - 0.5) / 0.2);
       g.fillStyle = this.style.palette.accent; g.font = this.font(64);
-      g.fillText(this.caseT('To be continued…'), W / 2, H * 0.42 + lines.length * 52 + 90);
+      g.fillText(this.caseT(this.fmtS('tbc')), W / 2, H * 0.42 + lines.length * 52 + 90);
     }
     g.restore();
   }
@@ -461,7 +533,7 @@ export class AnimaticRenderer {
     this.drawBlurKey(0.62);
     g.save(); g.textAlign = 'center'; g.globalAlpha = ease(p / 0.15);
     g.fillStyle = st.palette.accent; g.font = '400 34px "Bebas Neue", Impact, sans-serif';
-    g.fillText(`EPISODE ${this.m.number} · ${this.m.genre.toUpperCase()}`, W / 2, H * 0.27);
+    g.fillText(`${this.fmtS('episode', { n: this.m.number })} · ${(this.m.genreLabel || this.m.genre).toUpperCase()}`, W / 2, H * 0.27);
     g.fillStyle = '#fff';
     let size = 84; g.font = this.font(size);
     const title = this.caseT(this.m.seriesTitle);
@@ -469,17 +541,17 @@ export class AnimaticRenderer {
     g.fillText(title, W / 2, H * 0.27 + 30 + size);
     const starring = this.m.credits.starring.map((s) => s.actor);
     g.font = '500 28px -apple-system, Roboto, sans-serif'; g.fillStyle = 'rgba(255,255,255,0.8)';
-    if (starring.length) wrap(g, `Starring ${starring.join(', ')}`, this.sw - 80).slice(0, 2).forEach((l, i) => g.fillText(l, W / 2, H * 0.45 + i * 38));
+    if (starring.length) wrap(g, this.fmtS('starringLine', { names: starring.join(', ') }), this.sw - 80).slice(0, 2).forEach((l, i) => g.fillText(l, W / 2, H * 0.45 + i * 38));
     g.font = 'italic 500 30px -apple-system, Georgia, serif'; g.fillStyle = st.palette.glow;
     g.fillText(st.endTag, W / 2, H * 0.56);
     // CTA pill
     const pw = Math.min(420, this.sw - 60), ph = 78, px = (W - pw) / 2, py = H * 0.63;
     rr(g, px, py, pw, ph, 39); g.fillStyle = '#fff'; g.fill();
     g.fillStyle = '#000'; g.font = '700 30px -apple-system, Roboto, sans-serif';
-    g.fillText('Continue the story  ➜', W / 2, py + 50);
+    g.fillText(this.fmtS('continue'), W / 2, py + 50);
     g.fillStyle = 'rgba(255,255,255,0.55)'; g.font = '500 21px -apple-system, Roboto, sans-serif';
-    g.fillText('Made with Pocket Premiere', W / 2, H * 0.9);
-    g.fillText('Animatic: illustrated scenes + motion, not real video', W / 2, H * 0.9 + 28);
+    g.fillText(this.fmtS('made'), W / 2, H * 0.9);
+    g.fillText(this.fmtS('animatic'), W / 2, H * 0.9 + 28);
     g.restore();
   }
 

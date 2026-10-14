@@ -1,0 +1,416 @@
+0|Nur ab 18. Keine Promis, keine Personen des öffentlichen Lebens und niemand, der nicht selbst zugestimmt hat — die Person auf dem Foto muss vom eigenen Handy aus Ja sagen.
+1|Jemand aus dem Cast hat die Einwilligung widerrufen. Diese Folge ist markiert und kann erst geteilt werden, wenn sie ohne diese Person neu gerendert wurde.
+2|Über diese Folge
+3|Über diese Folge: Pocket Premiere v1 erstellt filmische Animatics — stilisierte Animationsszenen mit Parallax-Kamerafahrten, Charakterkarten mit den freigegebenen Fotos deines Casts, Sprachausgabe und eigener Filmmusik. Es ist kein fotorealistisches Video von irgendwem. Der Renderer liegt hinter einer Schnittstelle (RendererSeam: renderer/index.js in der App, pipeline/jobs.js auf dem Server), damit ihn in v2 ein echtes Videogenerierungsmodell ersetzen kann.
+4|Akt I
+5|Akt II
+6|Akt III
+7|Aktivität
+8|3–5 Fotos hinzufügen
+9|Kommentar hinzufügen…
+10|Profilfoto hinzufügen (optional)
+11|Cast hinzufügen
+12|Weitere Fotos hinzufügen
+13|Füge die Fotos auf dem Handy hinzu, mit dem du zugestimmt hast
+14|Füge die Grundidee hinzu
+15|Stell deinen Cast zusammen
+16|Füge zuerst deine Idee hinzu
+17|Als nächste Folge hinzugefügt — wird jetzt gerendert
+18|Teilen außerhalb der Gruppe erlauben
+19|Teilen außerhalb der Gruppe erlauben.
+20|Eine Folge darf die Gruppe nur verlassen, wenn jede Person, deren Gesicht darin vorkommt, Ja sagt. Jeder kann Nein sagen.
+21|Animatic-Renderer v1 (Canvas im Browser, 3-Ebenen-Parallax)
+22|Gemalte Animationshintergründe, 3 Parallax-Ebenen (prozedural; kein Bildmodell verbunden)
+23|Antworte dem Regisseur…
+24|Alle Filme von {name}
+25|Zustimmen
+26|Stimm zuerst zu, dann füge deine Fotos hinzu
+27|Stimm selbst zu — derselbe Ablauf wie für deine Freunde.
+28|Teilen zustimmen
+29|Zustimmen — das bin ich
+30|Teilen zugestimmt
+31|Zugestimmt am {date} · {n} Fotos · tippen zum Verwalten oder Widerrufen
+32|Zugestimmt ✓
+33|Zugestimmt. Einwilligungsbeleg gespeichert.
+34|Bogen · {n} × 90 s
+35|Premiere wird zusammengesetzt
+36|Protokoll
+37|Zurück
+38|90-Sekunden-Shotliste wird erstellt
+39|Pointe
+40|Cast
+41|Cast & Einwilligung
+42|Cast & Freunde
+43|Mich selbst besetzen
+44|Figuren
+45|Stimmen der Figuren werden besetzt
+46|Einwilligungsbelege werden geprüft
+47|Foto auswählen
+48|Wähl den Stil
+49|Claude-Regisseur
+50|Cliffhanger
+51|Cold Open → Titel → Vorspann
+52|Kommentar
+53|Kommentare
+54|Bestätige, dass du auf dem Foto bist
+55|Bestätige, dass du auf diesem Foto bist
+56|Einwilligung erteilt — Beleg {r}, Umfang {scope}, Foto {hash}…
+57|Einwilligungsbeleg
+58|Einwilligung widerrufen
+59|{friend} hat die Einwilligung widerrufen — {n} Folge(n) markiert
+60|Weiter
+61|Geschichte fortsetzen
+62|Mit den Schritten weitermachen
+63|Erzähl die Geschichte weiter
+64|Wird in MP4 umgewandelt…
+65|Link kopieren
+66|Einladung erstellen
+67|Datennutzung
+68|Daten & Einwilligung
+69|Ablehnen
+70|Diese Rolle ablehnen? Dein Gesicht wird nicht verwendet.
+71|Teilen abgelehnt
+72|Abgelehnt — Rolle neu besetzt
+73|Konto löschen
+74|Konto löschen? Alle deine Einwilligungen werden sofort widerrufen.
+75|Verschiedene Winkel und Gesichtsausdrücke. Sie werden mit deinem Einwilligungsbeleg gespeichert und in Szenen und Exporten abgewechselt. Ein Widerruf löscht alle.
+76|Regisseur
+77|Chat mit dem Regisseur
+78|Chats mit dem Regisseur
+79|Entwurf des Regisseurs
+80|Schließen
+81|Anzeigename
+82|Fertig — {mb} MB MP4.
+83|MP4 herunterladen
+84|Entwurf
+85|Erträum es. Besetz deine Freunde. Feier heute Abend Premiere.
+86|ALLE STIMMEN ZU ODER ES BLEIBT IN DER GRUPPE
+87|Jede:r Freund:in stimmt dem eigenen Gesicht per SMS zu und kann jederzeit widerrufen — künftige Renderings stoppen und veröffentlichte Folgen werden markiert.
+88|Jeder Stil hat eigenen Look, eigene Musik und eigene Titel.
+89|Foto bearbeiten
+90|Abspann
+91|Gib die Nummer ein, an die die Einladung per SMS geht
+92|Ins Studio
+93|Folge {n} gerendert
+94|Folgen aus deinen Gruppen erscheinen hier, sobald sie gerendert sind.
+95|Folgen werden automatisch gerendert, sobald der Regisseur das Drehbuch schreibt.
+96|Folgen mit dir
+97|Jede Einwilligung, jeder Widerruf, jedes Rendering, Teilen und jeder Export dieses Projekts, neueste zuerst.
+98|Alle haben dem Teilen zugestimmt
+99|Alle stimmen zu oder es bleibt in der Gruppe.
+100|Alle in dieser Folge haben zugestimmt. Du kannst sie außerhalb der Gruppe teilen.
+101|Der Export nimmt das Animatic in Echtzeit auf (90 s): Bild, Musik, Effekte und eingebrannte Untertitel, mit abwechselnden freigegebenen Fotos deines Casts. Die Stimmen nutzen die Sprachausgabe deines Geräts, die Browser nicht aufnehmen können — sie laufen in der App, sind aber nicht in der Datei.
+102|Gesichter
+103|Markiert
+104|Markiert — jemand aus dem Cast hat die Einwilligung widerrufen
+105|Markiert: Jemand aus dem Cast hat die Einwilligung widerrufen. Das Gesicht ist gesperrt und diese Folge darf die Gruppe nicht verlassen.
+106|Markiert: Jemand aus dem Cast hat die Einwilligung widerrufen. Das Gesicht erscheint nicht mehr und Teilen ist aus.
+107|Name deiner Freundin / deines Freundes
+108|Lustiger
+109|Generieren
+110|Mit dem Regisseur generieren
+111|Gib mir eine neue Version
+112|Gib {name} mehr Text
+113|Alles klar. Bearbeite, was du willst, oder tippe aufs Mikro für mehr.
+114|Hat sich noch nicht entschieden
+115|Start
+116|Wie viele 90-Sekunden-Folgen?
+117|So nutzen wir Daten
+118|Ich habe nichts gehört. Tippe aufs Mikro und leg los.
+119|Idee
+120|In Safari: Tippe auf Teilen, dann „Zum Home-Bildschirm“.
+121|In Entwicklung
+122|In-App-Browser erkannt.
+123|In der Gruppe:
+124|App installieren
+125|Freund:in einladen
+126|Einladung kopiert — füg sie in eine SMS ein
+127|Einladung für {friend} erstellt ({phone})
+128|Einladung abgelehnt
+129|Lade zuerst deine Freunde ein. Alle bekommen eine SMS, sehen das genaue Foto und stimmen ihrem eigenen Gesicht zu. Nur freigegebene Gesichter erscheinen.
+130|Einladungslink kopiert
+131|Weitere Leute einladen
+132|Einladung nicht gefunden
+133|Einladung bereit.
+134|Einladung gesendet — wartet
+135|Eingeladene Person hat das Foto ersetzt
+136|Er blockiert das Mikrofon für Websites, deshalb hier Wege, die funktionieren:
+137|Ich werde trotzdem bei jeder Folge gefragt — und alle, die in einer Folge vorkommen, können sie in der Gruppe behalten.
+138|Ich bin 18 oder älter.
+139|Ich bin die Person auf diesem Foto und stimme selbst zu.
+140|Beitreten
+141|In der Gruppe lassen
+142|In der Gruppe lassen
+143|Sprache
+144|Letzte 4 Ziffern der Nummer, an die diese SMS ging
+145|Gefällt mir
+146|Bildfunktionen sind nur ab 18
+147|Bildfunktionen sind in v1 nur ab 18
+148|Link kopiert — füg ihn überall ein
+149|Ich höre zu…
+150|Live-Transkription ist in diesem Browser nicht verfügbar. Tippe ins Textfeld und nutze das Diktat 🎤 deiner Tastatur.
+151|Premiere lädt…
+152|Lädt…
+153|Gesperrt, bis alle zustimmen:
+154|Gesperrt, bis alle in der Folge dem Teilen zustimmen
+155|Drehbuch wird fixiert
+156|MP4-Export
+157|MP4 exportiert
+158|Mach es lustiger
+159|Mach es gruseliger
+160|Mach deinen eigenen
+161|Mach deinen eigenen Film
+162|Meine Einwilligung verwalten
+163|Als nicht teilbar markiert
+164|Als nicht teilbar außerhalb der Gruppe markiert
+165|Als nicht teilbar markiert — deine Folgen bleiben in der Gruppe
+166|Als teilbar markiert
+167|Schreib dem Regisseur
+168|Schreib dem Regisseur…
+169|Mikrofonzugriff ist blockiert. Klicke auf das Schloss in der Adressleiste › Mikrofon › Zulassen und tippe dann erneut aufs Mikro.
+170|Mikrofon ist für diese Seite aus. Tippe in Safari auf „aA“ › Websiteeinstellungen › Mikrofon › Erlauben und dann erneut aufs Mikro.
+171|Mehr Action
+172|Filme
+173|Meine Einwilligungen
+174|Mein Studio
+175|Name
+176|Native MP4-Aufnahme, wo der Browser es kann. Serverkonvertierung ist nicht verfügbar (ffmpeg nicht installiert).
+177|Native MP4-Aufnahme, wo der Browser es kann; alles andere wird auf dem Server in H.264-MP4 umgewandelt.
+178|Neuer Film
+179|Neue Version
+180|Idee für die nächste Folge
+181|Weiter: Idee
+182|Weiter: Stil
+183|Auf diesem Server ist kein KI-Schlüssel eingerichtet, daher schreibt der Regisseur mit eingebauten Vorlagen. Füge ANTHROPIC_API_KEY hinzu, um zu Claude zu wechseln.
+184|Noch kein Cast — der Regisseur erfindet Figuren
+185|Noch kein Cast.
+186|Noch keine Kommentare. Fang das Gespräch an.
+187|Noch keine Folgen mit dir. Du bekommst eine Benachrichtigung, sobald eine Premiere hat.
+188|Keine Gesichter in dieser Folge
+189|Kein Mikrofon gefunden. Prüfe, ob eins angeschlossen ist und keine andere App es nutzt.
+190|Noch keine Filme.
+191|Noch keine Premieren
+192|Noch kein Drehbuch.
+193|Kein gutes Foto? Nimm mein eigenes
+194|Noch nichts. Zustimmungen, neue Folgen, Kommentare und Ideen für Fortsetzungen erscheinen hier.
+195|Tippe jetzt auf 🎤 auf deiner Tastatur zum Diktieren
+196|Aus = jede Folge mit dir bleibt in der Gruppe, egal was passiert.
+197|Offline-Regisseur
+198|Offline-Regisseur (eingebaute Vorlagen)
+199|Nur freigegebene Gesichter werden gerendert, immer.
+200|Nur Cast-Mitglieder mit gültigem Einwilligungsbeleg, abwechselnd mit ihren freigegebenen Fotos. Alle anderen erscheinen als Silhouette.
+201|Nur Personen, deren Gesicht in dieser Folge vorkommt, können dem Teilen zustimmen
+202|Nur dieser Film
+203|Meine Zustimmungsseite öffnen
+204|Regisseur öffnen
+205|Film öffnen
+206|Öffne diesen Link auf dem Handy, mit dem du zugestimmt hast, um Fotos hinzuzufügen.
+207|Öffne diesen Link auf dem Handy, mit dem du zugestimmt hast, um Folgen zu sehen.
+208|Oder öffne es in deinem Browser:
+209|Eigene Filmmusik
+210|Szenen werden im Animationsstil gemalt
+211|Foto muss JPEG, PNG oder WebP sein
+212|Foto ersetzt
+213|Wähl einen Anzeigenamen
+214|Wähl zuerst einen Stil
+215|Wähl zuerst einen Stil.
+216|Vorschlagen
+217|Schlag die nächste Folge vor. Der Regisseur schreibt sie und die Person, die den Film erstellt hat, gibt sie frei.
+218|{title} Folge {n} abspielen
+219|Pocket-Premiere-Animatic
+220|Pocket Premiere v1 ist ab 18, weil es mit Fotos echter Menschen arbeitet.
+221|Pocket Premiere v1 ist nur ab 18.
+222|Posten
+223|Premiere
+224|Premieren
+225|Bisher → Cold Open → Titel
+226|Privater Link kopiert
+227|Privater Link erstellt
+228|Profil
+229|Profilfoto hinzugefügt
+230|Projekt erstellt
+231|In der Warteschlange
+232|Wird mit dem neuesten Drehbuch neu gerendert…
+233|Reagieren
+234|90-Sekunden-MP4 aufnehmen
+235|Stattdessen Clip aufnehmen
+236|MP4 wird aufgenommen… lass diesen Bildschirm offen.
+237|Wird aufgenommen… lass diesen Bildschirm offen. Der Server wandelt es in MP4 um.
+238|Aufnahme… {s} / 90 s
+239|Mit dem Regisseur verfeinern
+240|Entfernen
+241|{name} entfernen? Das Gesicht wird gesperrt und der Regisseur besetzt die Rolle neu.
+242|Entfernt
+243|{friend} entfernt
+244|Rendering fehlgeschlagen
+245|Rendering fehlgeschlagen: {title} · Folge {n}
+246|Gerendert
+247|Renderer
+248|Rendere {title} · Folge {n} von {total}
+249|Wird gerendert…
+250|Erneut senden
+251|Erneut versuchen
+252|Einwilligung widerrufen
+253|Einwilligung widerrufen? Dein Gesicht wird sofort für alle künftigen Renderings gesperrt, und veröffentlichte Folgen mit dir werden markiert.
+254|Widerrufen — Rolle neu besetzt
+255|Widerrufen. {n} Folge(n) markiert.
+256|Widerruft alle deine Einwilligungen und markiert Folgen mit dir
+257|Rolle neu besetzt: {from} → {to}
+258|MP4 speichern
+259|Gruseliger
+260|Szenenbilder
+261|Musik & Effekte werden komponiert
+262|Drehbuch
+263|Drehbücher schreibt Claude.
+264|Ausgewähltes Foto
+265|Senden
+266|Schick 3–5 Fotos von dir
+267|Schick sie per SMS. Nichts wird gerendert, bevor sie zustimmen.
+268|SMS senden
+269|An den Regisseur senden
+270|Zur Freigabe an die Person geschickt, die den Film erstellt hat.
+271|Fortsetzung freigegeben
+272|Fortsetzung abgelehnt
+273|Ideen für Fortsetzungen
+274|Fortsetzung vorgeschlagen
+275|Serienbibel
+276|Server-Transkription bereit
+277|Schauplatz · Ton · Wendung
+278|Einstellungen
+279|Teilen
+280|Einladung teilen…
+281|Außerhalb der Gruppe teilen
+282|Teilen wird freigeschaltet, sobald eine Folge gerendert ist.
+283|Teilen…
+284|Teilen außerhalb der Gruppe wird erst freigeschaltet, wenn jede Person, deren Gesicht in dieser Folge vorkommt, Ja sagt. Jeder kann Nein sagen.
+285|Auf diesem Gerät abmelden
+286|Abmelden? Dieses Gerät verliert den Zugriff auf dieses Konto.
+287|Vorerst überspringen
+288|Bei uns ist etwas schiefgelaufen.
+289|Etwas ist schiefgelaufen.
+290|Spracherkennung braucht Siri & Diktieren. Aktiviere Einstellungen › Allgemein › Tastatur › Diktierfunktion — oder tippe auf 🎤 auf deiner Tastatur.
+291|Spracherkennung braucht eine Verbindung. Versuch es nochmal oder tippe auf 🎤 deiner Tastatur zum Diktieren.
+292|Mit {names}
+293|Starte deinen Film
+294|Startet
+295|Schritt {n} von 6
+296|Schritte
+297|Aufnahme stoppen
+298|Studio
+299|Stil
+300|Foto aufnehmen
+301|Sprechen
+302|Sprich oder tipp sie — grob reicht. Der Regisseur füllt jede Lücke mit Szenen, Dialogen und Wendungen.
+303|Sprich oder tipp deine Idee… „Meine Freunde sitzen in einem Leuchtturm fest und das Licht geht von selbst an“
+304|Tippen für Drehbuch & Shotliste
+305|Tippen zum Abspielen mit Ton
+306|Tippen zum Sprechen
+307|Sag dem Regisseur, was sich ändern soll — „mach die Leuchtturm-Szene gruseliger“
+308|SMS-Links öffnen sich in {app} evtl. nicht, deshalb laufen Einladungen über das Teilen-Menü deines Handys.
+309|Der Regisseur
+310|Der Regisseur schreibt den Entwurf…
+311|Der Regisseur schreibt noch — einen Moment.
+312|Der Regisseur schreibt
+313|Der Regisseur schreibt…
+314|App, Regisseur, Stimmen und Spracheingabe folgen deiner Sprache.
+315|Das Foto, das erscheinen würde
+316|Der Stil ist fest, sobald das Drehbuch existiert — bitte den Regisseur stattdessen um eine neue Version.
+317|Ihre Handynummer (die Einladung kommt hier per SMS an)
+318|Ihr Foto
+319|Sie sehen genau dieses Foto, bevor sie zustimmen. Es bleibt privat, bis sie Ja sagen.
+320|Dieser Browser kann kein unterstütztes Videoformat aufnehmen.
+321|Dieser Browser kann kein Video aus der App aufnehmen (MediaRecorder / Canvas-Aufnahme fehlt). Probier Safari 14.5+ oder Chrome.
+322|Diese Folge wurde noch nicht gerendert.
+323|Genau dieses Foto würde auf Charakterkarten und im Abspann der Folgen dieses Films erscheinen — Animatics im Animationsstil, kein echtes Video.
+324|Das bin ich.
+325|Diese Premiere wird nicht mehr geteilt
+326|Diese Ziffern passen nicht zur Nummer, an die die Einladung ging
+327|Titel & Abspann
+328|Die Premiere heute Abend gehört dir
+329|Wird transkribiert…
+330|Transkription fehlgeschlagen.
+331|Wendung
+332|Film ohne Titel
+333|In v1 bis zu 6 Cast-Mitglieder pro Film.
+334|Sprachmemo hochladen
+335|Tastatur-Diktat nutzen
+336|Benutzername
+337|Alle {n} Kommentare ansehen
+338|Spracheingabe
+339|Die Spracheingabe wurde unterbrochen. Tippe aufs Mikro, um es erneut zu versuchen.
+340|Sprachnotizen
+341|Sprachnotizen brauchen Server-Transkription, die hier nicht eingerichtet ist. Tippe ins Textfeld und nutze das Diktat 🎤 deiner Tastatur.
+342|Sprachmemo-Upload braucht Server-Transkription, die auf diesem Server nicht eingerichtet ist.
+343|Stimmen
+344|Wartet darauf, dass die Einladung geöffnet wird
+345|Ansehen
+346|Folge {n} ansehen
+347|Schau dir unsere Premiere an 🎬
+348|Wie geht’s weiter? z. B. „Maya findet einen zweiten Leuchtturm auf der anderen Seite der Insel“
+349|Was wir speichern und warum
+350|Wenn Freunde dich besetzen und du zustimmst, liegen deine Einwilligungsbelege hier — jederzeit widerrufbar.
+351|Wo darf mein Gesicht verwendet werden?
+352|Wen besetzt du?
+353|Du
+354|Du kannst auch tippen oder das Diktat 🎤 deiner Tastatur nutzen.
+355|Du kannst dem Teilen pro Folge zustimmen
+356|Du kannst jederzeit über diesen Link widerrufen: künftige Renderings stoppen sofort und veröffentlichte Folgen werden markiert.
+357|Du hast diese Rolle abgelehnt
+358|Du scheinst offline zu sein. Prüf deine Verbindung und versuch es nochmal.
+359|Dein Konto ist an dieses Gerät gebunden
+360|Deine Entscheidung: Darf diese Folge die Gruppe verlassen?
+361|Die Sprachausgabe deines Geräts, in der Sprache der Folge
+362|Dein Gesicht ist für alle künftigen Renderings gesperrt und Folgen mit dir sind markiert. Sonst musst du nichts tun.
+363|Dein Gesicht erscheint nicht. Der Regisseur hat die Rolle neu besetzt. Sonst musst du nichts tun.
+364|Deine Idee
+365|Dein Film
+366|Deine Filmidee
+367|Dein Name
+368|Deine Fotos ({n})
+369|Dein Profilfoto ist nur dein Avatar — es wird nie in einer Folge verwendet. Gesichter erscheinen erst, wenn die Person per SMS selbst zustimmt.
+370|Du bist im Cast
+371|Du bist in dieser Folge
+372|Du bist im In-App-Browser von {app}.
+373|alle Projekte von {name}
+374|zugestimmt
+375|als {character}
+376|Cast
+377|abgelehnt
+378|Gerät
+379|der ganze Cast und die Crew sehen sie schon in ihrem Feed.
+380|ffmpeg ist auf dem Server nicht installiert, daher kann hochgeladenes Audio nicht dekodiert werden.
+381|iPhone: Teilen › Zum Home-Bildschirm
+382|eingeladen
+383|Filme
+384|Original
+385|ausstehend
+386|Foto
+387|Fotos
+388|Premieren
+389|Beleg
+390|entfernt
+391|widerrufen
+392|Umfang
+393|mit dabei
+394|tippe auf ••• (oben rechts) › „In externem Browser öffnen“ / „In Safari öffnen“. Dort funktioniert das Mikro.
+395|tippe auf ⋮ (oben rechts) › „Im Browser öffnen“. Dort funktioniert das Mikro.
+396|tippe ■ zum Stoppen
+397|Drehbücher aus Vorlagen
+398|nur dieses Projekt
+399|Benutzername
+400|Vibe-Regie
+401|schreibt
+402|du
+403|dein Cast
+404|{app} blockiert hier das Mikro — tippe aufs Mikro für Optionen, die funktionieren.
+405|{a} erstellt · in {b} dabei
+406|{a} von {b} zugestimmt
+407|{a} von {b} haben dem Teilen zugestimmt
+408|{name} macht einen {style}-Film
+409|{name} will dich auf Pocket Premiere in einem Film besetzen 🎬 Sieh dir das genaue Foto an und stimm zu (oder lehn ab): {link}
+410|{name} will dich in einem Film besetzen
+411|{n} freigegebene(s) Foto(s)
+412|{n} zusätzliche(s) Foto(s) zum Einwilligungsbeleg hinzugefügt
+413|{n} in der Warteschlange
+414|{n} Likes
+415|{n} Fotos in deinem Beleg gespeichert

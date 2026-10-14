@@ -10,7 +10,8 @@
     "dev": "node --watch server/index.js",
     "icons": "node scripts/make-icons.js",
     "test": "node --test test/unit/*.test.js",
-    "audit:e2e": "node test/e2e/audit.js"
+    "audit:e2e": "node test/e2e/audit.js",
+    "i18n": "node scripts/build-i18n.mjs && node scripts/extract-strings.mjs --check"
   },
   "engines": {
     "node": ">=20"
@@ -21,5 +22,8 @@
   },
   "devDependencies": {
     "playwright-core": "^1.55.0"
+  },
+  "optionalDependencies": {
+    "@huggingface/transformers": "^3.8.1"
   }
 }

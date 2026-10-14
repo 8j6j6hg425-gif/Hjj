@@ -1,5 +1,6 @@
 // Tiny DOM helpers, Instagram-style line icons, sheets, toasts.
 import { withAuth } from './api.js';
+import { t } from './i18n.js';
 
 // replaceChildren that skips null/false like h() does.
 export const setKids = (el, ...c) => el.replaceChildren(...c.flat().filter((x) => x != null && x !== false));
@@ -90,7 +91,7 @@ export function toast(msg, isErr = false) {
   document.body.append(t);
   setTimeout(() => t.remove(), isErr ? 4200 : 2600);
 }
-export const toastErr = (e) => toast(e?.message || String(e), true);
+export const toastErr = (e) => toast(t(e?.message || String(e)), true);
 
 export function sheet(title, body, { foot, onClose } = {}) {
   const backdrop = h('div', { class: 'sheet-backdrop' });

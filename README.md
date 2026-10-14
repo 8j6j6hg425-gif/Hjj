@@ -1,8 +1,8 @@
 # Pocket Premiere
 
-A short-form episodic movie studio in your pocket. Pitch a movie idea by talking or typing. The AI Director interviews you in a DM-style chat, writes a series bible and per-episode scripts, and you cast your real friends. Each friend approves their own face by text. Then you premiere 90-second cinematic episodes that the group watches, reacts to, and continues together.
+A short-form episodic movie studio in your pocket. You cast your real friends, and each friend approves their own face by text. You pick a style and talk or type an idea. The AI Director turns it into a series of 90-second animated episodes, which start rendering on their own. The group premieres the episodes, reacts to them and continues the story together. Nothing leaves the group unless everyone in it approves.
 
-The UI follows Instagram patterns 18–20 year olds already know: a home feed with a stories row, a vertical swipe "Premieres" feed (tap to play/pause, double-tap to like, right-side action rail), bottom-sheet comments and share, a profile-style project page, and Director chats that look like DMs. Pocket Premiere has its own name, wordmark, icon and gold/red "premiere night" palette.
+The UI follows Instagram patterns 18–20 year olds already know. The **Instagram shell is persistent across the entire app**: the header, the stories row (cast bubbles with pending, approved or revoked rings) and the floating bottom nav. Inside the shell are a home feed, a vertical swipe "Premieres" feed (tap to play/pause, double-tap to like, right-side rail), bottom-sheet comments and share, and Director chats that look like DMs. Pocket Premiere has its own name, wordmark, icon and gold/red "premiere night" palette.
 
 ## Run it
 
@@ -13,64 +13,101 @@ npm start            # http://localhost:8787
 
 | Env var | Purpose |
 | --- | --- |
-| `ANTHROPIC_API_KEY` | Turns on the **Claude Director** (`claude-opus-5-5`, structured JSON output). Without it, the **Offline Director** writes from built-in templates, and the app says so. |
-| `PP_DIRECTOR_MODEL` | Override the Director model. |
-| `PP_OFFLINE_DIRECTOR=1` | Force the offline Director even when a key is set. |
+| `ANTHROPIC_API_KEY` | Turns on the **Claude Director** (`claude-opus-5-5`, structured JSON output). Without it, the **Offline Director** writes from built-in templates in all 9 languages, and the app says so. |
+| `PP_DIRECTOR_MODEL`, `PP_OFFLINE_DIRECTOR=1` | Override the Director model / force the offline Director. |
+| `PP_WHISPER_MODEL`, `PP_WHISPER_MODEL_DIR` | Server speech-to-text for uploaded voice memos and browsers without live speech. The default model is `onnx-community/whisper-base`, downloaded on first use. Alternatively, point `PP_WHISPER_MODEL_DIR` at a local copy. Needs the optional `@huggingface/transformers` dependency and `ffmpeg`. |
+| `PP_RENDER_TIMEOUT_MS`, `PP_RENDER_STALL_MS`, `PP_RENDER_STEP_DELAY_MS` | Render watchdog: the overall timeout (default 120 s) and the no-progress stall limit (default 45 s). The third sets pacing between steps. |
 | `PORT`, `PP_DATA_DIR`, `PP_PUBLIC_URL` | Server port, data directory (JSON store + files), public base URL for invite and share links. |
 
-`ffmpeg`/`ffprobe` on the server are optional. When present, MP4 exports recorded as WebM or VP9 are converted to H.264/AAC so they play on iPhones.
+`ffmpeg`/`ffprobe` on the server are optional but recommended. They convert MP4 exports to H.264/AAC so they play on iPhones, and decode voice memos for transcription.
 
-## The loop
+## The flow (a stepper inside the shell)
 
-1. **Dream**: the "Pitch your movie" composer takes text or voice. Voice uses live speech-to-text (Web Speech API; Safari on iPhone 14.5+). It shows a recording indicator with a timer and a stop control. If the mic is blocked or speech is unavailable, it gives specific iPhone/desktop guidance, including the keyboard dictation fallback.
-2. **Direct**: 7 guided questions (genre, logline, cast, setting, twist, tone, episode count). A thin idea gets a follow-up question instead of a script. Plain-language revisions work, e.g. "make it scarier", "set it in a ski lodge", "rename Maya to Mia", "make it 3 episodes", "new take". The Director refuses copyrighted IP and redirects to an original take, and refuses celebrities and public figures.
-3. **Cast**: the invite opens the phone's native SMS composer (`sms:` link) with a prefilled approval link. The friend sees the exact photo and project, confirms "this is me", confirms the last 4 digits of the texted number, and attests to being 18+. A consent receipt is stored: SHA-256 of the photo, timestamp, hashed device fingerprint, phone hash, and scope (one project or all of the creator's projects). Revoking takes one tap.
-4. **Premiere**: an async render job with real per-step progress produces an exact 90-second timeline:
-   - Ep 1: cold open → title card → opening credits → 3 acts → cliffhanger → end card.
-   - Ep 2+: "previously on" recap → cold open → title card → 3 acts → cliffhanger → end card.
-5. **Share**: home feed, likes, emoji reactions, comments, and "continue the story" sequel pitches (the Director drafts, the creator approves). **All parties must approve**: the Share sheet shows a live "2 of 3 approved" checklist and stays locked until approval is unanimous. The server enforces the same rule for private links and MP4 export.
+1. **Cast**: invite friends by SMS. The `sms:` composer opens with a prefilled one-tap approval link; inside Instagram's in-app browser, the system share sheet is used instead. The friend sees the exact photo and confirms three things: that it is them, the last 4 digits of the texted number, and that they are 18+. They then add **3–5 more photos**. Every photo's SHA-256 is stored on the consent receipt, and the photos rotate across scenes and exports. Celebrities and public figures are refused.
+2. **Style**: Horror, Comedy, Drama, Romance, Thriller or Space Adventure, each with a live animation-art preview.
+3. **Idea**: talk or type. Voice works on iPhone through live speech-to-text (Web Speech API), or by recording and server transcription where live speech isn't available. While recording it shows an indicator, a timer and a stop button. If the mic is blocked, it gives specific Safari or Settings guidance and never dead-ends. **In Instagram/TikTok/Facebook in-app browsers** it offers three alternatives: keyboard dictation, uploading a voice memo, or opening in Safari.
+4. **Generate**: the Director asks only the questions that matter: setting, twist and pacing. "You decide" and "Generate now" are always available, and a thin idea gets a follow-up instead of a script. It then writes the bible and per-episode scripts with the cast as the main characters. **Rendering starts automatically** the moment the script exists. A persistent progress banner in the shell shows the step, the episode and the queue. Failures show the reason and a Retry button, and a real watchdog timeout prevents an endless spinner.
+5. **Premiere**: an exact 90-second animatic per episode.
+   - Ep 1: cold open → title → opening credits → 3 acts → cliffhanger → end card.
+   - Ep 2+: "previously on" → cold open → title → 3 acts → cliffhanger → end card.
+6. **Share**: shows a live "2 of 3 approved" checklist per episode. Share stays locked until approval is unanimous, and the server enforces the same rule for links and MP4 export.
+
+**Vibe directing.** After the script exists, you refine it by talking to the Director, for example "make the lighthouse scene scarier", "give Maya more lines", "set it in a ski lodge", "rename Alex to Sam", "make it 3 episodes", or "add a twist". Each instruction is an **in-place edit** of the matching scenes. Titles, characters and the rest of the series stay consistent; only "new take" rebuilds. Changed episodes re-render automatically. Copyrighted worlds are refused with an original alternative.
+
+## Languages
+
+English, Español, Français, Deutsch, Português, 日本語, 한국어, 普通话 (Mandarin), 粵語 (Cantonese). Pick the language at onboarding or from the header. The choice applies to the UI, the Director's questions and writing, scripts and dialogue, on-screen titles and credits, text-to-speech voices (per-language BCP-47, with Cantonese as `zh-HK`) and voice transcription.
+
+- UI strings: `i18n/keys.json` holds the English source and `i18n/<lang>.txt` the translations. `npm run i18n` builds `public/js/i18n/*.js`, validates placeholders and checks coverage.
+- Director packs: `server/director/lang/<lang>.js` (shape-validated in `test/unit/langpacks.test.js`).
 
 ## Trust rules (enforced server-side)
 
-- **Only approved faces render, ever.** Consent is checked when an episode renders and again on every photo request (`/api/cast/:id/photo`). Uncast or unapproved roles appear as silhouettes.
-- **Revocation is immediate.** The photo endpoint returns 403, published episodes are flagged, and share links stop working (410).
-- **Episodes stay inside the group by default.** They leave it only with unanimous approval. Anyone can mark themselves not shareable.
-- **Per-project audit trail** (shield tab on the project page) covering consent, renders, shares, exports, sequels and revocations.
+- **Only approved faces render, ever.** Consent is checked at render time, at manifest read time, and on every photo request (`no-store`, so revocation can't be served from a cache). Roles without an approved person render as silhouettes or original characters.
+- **Revocation is immediate.** Photos return 403, published episodes are flagged, share links die (410), and the role is recast as an original character.
+- **Episodes stay in the group by default** and leave it only with unanimous approval.
+- **A per-project audit trail** covers consent, photos, renders, shares, exports, sequels, revocation and recasts.
+- 18+ only; original ideas only.
 
-## Honest v1 scope
+## Scope: what's real vs. the v2 seam
 
-- Episodes are **cinematic animatics**, not photorealistic video. Each one is built from procedural matte-painting scene art (per-category palettes and motifs), Ken Burns and parallax motion, character dialogue cards using approved cast photos, device text-to-speech voices, a procedural score with stingers, titles, credits and an end card. Every end card and the "About this episode" sheet say this.
-- Scene art comes from a procedural provider, so no image model is called. The provider registry in `server/pipeline/sceneArt.js` is the slot for an image model.
-- MP4 export records the animatic in real time (90 s) with MediaRecorder. The file contains picture, score, stingers and burned-in captions. TTS voices are not in the file because browsers can't record system speech voices. The app tells the user this before they export.
-- Phone binding is "link texted to the number + last 4 digits". There is no SMS verification backend.
+- Episodes are **animatics in a stylized animation-art look, never photorealistic**. Scene art is procedural: cel-banded skies, outlined, rim-lit shapes and toon clouds, delivered as 3 parallax layers (bg/mid/fg) and chosen from multilingual motif detection. Each animatic adds dialogue cards with approved photos, device TTS, a procedural score, titles, credits and an end card. The "About this episode" sheet and the end card both say this.
+- **Renderer seam:** `server/pipeline/jobs.js` emits an engine-agnostic manifest, and `public/js/renderer/index.js` `createRenderer()` consumes it. An image model plugs into `server/pipeline/sceneArt.js`; a video model attaches `manifest.video` and returns a video renderer with the same interface.
+- MP4 export records the animatic in real time and contains the picture, score, stingers and burned-in captions. It does not contain TTS voices, because browsers can't record system speech; the app says so before export.
+- Phone binding means "link texted to the number + last 4 digits". There is no SMS verification backend.
 
 ## Architecture
 
 ```
 server/
-  index.js              HTTP API + static PWA + /e/:token share pages (OG poster tags)
-  db.js                 JSON-file store (atomic writes)
-  consent.js            receipts, likeness, share state, revocation
-  director/             interview state machine, Claude + offline engines, originality checks
-  pipeline/jobs.js      async render jobs → engine-agnostic episode manifest   ← RENDERER SEAM (server)
-  pipeline/timeline.js  exact 90 s timeline
-  pipeline/sceneArt.js  scene-art provider registry (procedural v1)
-  pipeline/styles.js    per-category visual grammar, music palette, title style
-public/
-  js/renderer/index.js  createRenderer()                                        ← RENDERER SEAM (client)
-  js/renderer/animatic.js, audio.js, tts.js, export.js
-  js/screens/*          home, premieres, create, director, project, invite, …
+  index.js              HTTP API + static PWA + /e/:token share pages
+  consent.js            receipts (multi-photo), likeness, share state, revocation
+  transcribe.js         optional Whisper STT (ffmpeg → 16 kHz → transformers.js)
+  director/             interview, Claude + offline engines, in-place revisions, lang packs
+  pipeline/jobs.js      auto render queue + watchdog → episode manifest   ← RENDERER SEAM (server)
+  pipeline/sceneArt.js  animation-art layers (procedural)                ← image-model slot
+public/js/
+  app.js                persistent shell (header, stories, render banner, nav) + router
+  screens/wizard.js     Cast → Style → Idea steps; stepper.js
+  voice.js              live STT / record+transcribe / in-app-browser fallbacks
+  renderer/             createRenderer() ← RENDERER SEAM (client), animatic, tts, export
+  i18n.js, i18n/*.js    9 UI languages
 ```
 
-**v2 seam:** `pipeline/jobs.js` emits a manifest (timeline + assets). A video-generation model can consume the same manifest and attach `manifest.video`. `createRenderer()` then returns a video renderer with the same interface. No screen changes.
-
-**App Store path:** mobile-first PWA (manifest, icons, safe areas, ≥44pt targets). `capacitor.config.json` points at `public/`. Set `<meta name="pp-api-base">` to the hosted API when wrapping with Capacitor. Native Android is covered by the same path.
+**App Store path:** a mobile-first PWA with ≥44pt targets, safe areas and no overflow at 390px. `capacitor.config.json` wraps `public/`; set `<meta name="pp-api-base">` to the hosted API.
 
 ## Verify
 
 ```bash
-npm test                                   # unit: 90 s timelines for all 6 categories, guardrails, interview
-BASE=http://localhost:8787 npm run audit:e2e   # full loop on a 390×844 iPhone viewport (needs Chromium)
+npm test                                        # unit: 9 languages × 6 styles, exact 90 s timelines, in-place edits, guardrails
+BASE=http://localhost:8787 npm run audit:e2e    # full loop on a 390×844 iPhone viewport (QUICK=1 skips MP4 export)
 ```
 
-The audit drives two devices (creator and friend) plus a public viewer through the full loop: create project → Director questions → scripts → consent receipt → 90-second render → playback → share approval → MP4 export (checked with ffprobe) → sequel → revocation. It also checks for 390px overflow and console errors. It writes screenshots to `docs/screenshots/` and results to `docs/audit-results.json`.
+The audit drives a creator, a friend, a Japanese-language creator and a public viewer through the whole flow. It also starts its own short-timeout server to prove that renders time out.
+
+**Main flow**
+- persistent shell on every screen
+- Cast → consent with 4 photos
+- Style → Idea (mic guidance)
+- Director questions → bible → automatic render
+
+**Checks on the result**
+- exact 90 s timeline
+- rotated photos
+- parallax animation-art layers
+- vibe-directing edits (scene-targeted, more lines)
+- playback
+
+**Sharing and after**
+- share locked → unanimous → public link
+- MP4 export (H.264/AAC via ffprobe)
+- sequel
+- revocation and recast
+
+**Language and environment**
+- all 9 onboarding languages
+- a full Japanese episode
+- Instagram webview fallbacks
+- render timeout with retry
+
+Results are written to `docs/audit-results.json` and screenshots to `docs/screenshots/`.

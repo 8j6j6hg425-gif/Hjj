@@ -16,4 +16,4 @@ export function createRenderer(canvas, manifest, opts) {
   return new AnimaticRenderer(canvas, manifest, opts);
 }
 
-export const ABOUT_EPISODE = 'About this episode: Pocket Premiere v1 makes cinematic animatics — illustrated scene art with camera motion, character cards using approved cast photos, text-to-speech voices, and an original score. It is not photorealistic video of anyone. The renderer sits behind a seam (renderer/index.js on the app, pipeline/jobs.js on the server) so a true video-generation model can replace it in v2.';
+export const ABOUT_EPISODE = 'About this episode: Pocket Premiere v1 makes cinematic animatics — stylized animation-art scenes with parallax camera motion, character cards using your cast’s approved photos, text-to-speech voices and an original score. It is not photorealistic video of anyone. The renderer sits behind a seam (RendererSeam: renderer/index.js in the app, pipeline/jobs.js on the server) so a true video-generation model can replace it in v2.';
