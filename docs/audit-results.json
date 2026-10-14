@@ -1,0 +1,264 @@
+{
+  "at": "2026-10-14T05:59:44.855Z",
+  "results": [
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: onboarding",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "creator onboarding (18+ attested)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: home",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "pitch composer has a big mic button",
+      "detail": "Web Speech API present"
+    },
+    {
+      "ok": true,
+      "name": "mic tap shows recording indicator or actionable guidance (never a dead end)",
+      "detail": "Microphone access is off for this site. In Safari tap “aA” › Website Settings › Microphone"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: pitch composer",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Director asked guided questions in a DM thread",
+      "detail": "8 Director messages before writing"
+    },
+    {
+      "ok": true,
+      "name": "series bible + per-episode scripts generated",
+      "detail": "Don't Go to the Lighthouse"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: director chat",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "plain-language revision (\"make it scarier\") regenerates the scripts",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "copyrighted IP is refused with an original redirect",
+      "detail": "I can't build episodes on Star Wars — that's someone else's copyrighted world. B"
+    },
+    {
+      "ok": true,
+      "name": "scripts approved",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: project cast tab",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "touch targets ≥32px (44pt hit areas) on project page",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "celebrities / public figures are refused",
+      "detail": "I can't put Taylor Swift in your movie. Pocket Premiere only casts rea"
+    },
+    {
+      "ok": true,
+      "name": "invite opens the native SMS composer with a prefilled approval link",
+      "detail": "sms:15550104477&body=Ava%20wants%20to%20cast%20you%20as%20Ma…"
+    },
+    {
+      "ok": true,
+      "name": "unapproved face cannot be fetched for rendering",
+      "detail": "HTTP 403"
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: consent page",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "approval is bound to the texted phone number (wrong digits rejected)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "timestamped consent receipt stored (photo hash, device fingerprint, scope)",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "async render job with step-by-step progress finished",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "episode timeline is exactly 90 seconds",
+      "detail": "coldOpen:12 title:5 credits:8 act:18 act:19 act:16 cliffhanger:5 endCard:7"
+    },
+    {
+      "ok": true,
+      "name": "Ep 1 structure: cold open → title → opening credits → 3 acts → cliffhanger → end card",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "only the approved face renders; uncast roles are silhouettes",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "scene art assets served",
+      "detail": "10 frames"
+    },
+    {
+      "ok": true,
+      "name": "tap plays the episode",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "playback advances on the audio clock",
+      "detail": "34.3%"
+    },
+    {
+      "ok": true,
+      "name": "tap pauses",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: premieres feed",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "double-tap likes",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "bottom-sheet comments + emoji reactions",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Share is locked with a live checklist until approval is unanimous",
+      "detail": "0 of 1 approved"
+    },
+    {
+      "ok": true,
+      "name": "server refuses share links without unanimous approval",
+      "detail": "HTTP 423"
+    },
+    {
+      "ok": true,
+      "name": "cast member approves sharing from their own device",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Share unlocks once everyone approves",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "private link has poster-frame link-preview tags",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "shared link plays for someone outside the group",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "MP4 export works",
+      "detail": "90.1 s, h264+aac, 720×1280, 7.1 MB"
+    },
+    {
+      "ok": true,
+      "name": "cast member proposes the next episode; Director drafts it",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "creator approves the sequel → Ep 3 added",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "Ep 2 opens with a \"previously on\" recap and runs 90 s",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: home feed",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "touch targets ≥32px (44pt hit areas) on home feed",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "revocation is immediate: face blocked, published episodes flagged",
+      "detail": "photo HTTP 403"
+    },
+    {
+      "ok": true,
+      "name": "shared link dies when consent is revoked",
+      "detail": "HTTP 410"
+    },
+    {
+      "ok": true,
+      "name": "per-project audit trail records consent, renders, shares, exports, revocation",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: profile",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "no horizontal overflow at 390px: privacy",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "installable PWA manifest with icons",
+      "detail": ""
+    },
+    {
+      "ok": true,
+      "name": "no console errors / broken assets",
+      "detail": ""
+    }
+  ],
+  "consoleErrors": [
+    "[creator] Failed to load resource: the server responded with a status of 422 (Unprocessable Entity)",
+    "[creator] Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "[friend] Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "[creator] request failed: http://localhost:8790/api/cast/cst_Gt3Pg6YWbXMl/photo?t=KhbRRGEpR6PqLMWUbczIRvlk961IlpD_ net::ERR_ABORTED",
+    "[creator] Failed to load resource: the server responded with a status of 423 (Locked)",
+    "[creator] Failed to load resource: the server responded with a status of 403 (Forbidden)",
+    "[creator] request failed: http://localhost:8790/api/cast/cst_Gt3Pg6YWbXMl/photo?t=KhbRRGEpR6PqLMWUbczIRvlk961IlpD_ net::ERR_ABORTED"
+  ]
+}

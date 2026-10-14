@@ -1,0 +1,6 @@
+node_modules/
+data/
+.env
+*.log
+docs/audit-export.mp4
+docs/test-face.png

@@ -1,0 +1,25 @@
+{
+  "name": "pocket-premiere",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Pocket Premiere — a short-form episodic movie studio in your pocket.",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "icons": "node scripts/make-icons.js",
+    "test": "node --test test/unit/*.test.js",
+    "audit:e2e": "node test/e2e/audit.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.133.0",
+    "zod": "^4.1.0"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.55.0"
+  }
+}

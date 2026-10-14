@@ -1,0 +1,7 @@
+{
+  "appId": "app.pocketpremiere",
+  "appName": "Pocket Premiere",
+  "webDir": "public",
+  "ios": { "contentInset": "always", "backgroundColor": "#000000" },
+  "server": { "iosScheme": "https" }
+}
