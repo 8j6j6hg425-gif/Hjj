@@ -1,5 +1,6 @@
 import { esc, pct, signed, ml, fairML, tipTime, stamp, NA } from '../fmt.js';
 import { histogram } from '../svg.js';
+import { watchButtons } from './watch.js';
 
 const statusChip = (g) => {
   if (g.status === 'final') return `<span class="chip">Final${g.home.score !== null ? ` · ${g.away.abbr} ${g.away.score}–${g.home.score} ${g.home.abbr}` : ''}</span>`;
@@ -69,7 +70,7 @@ function injuries(g, p) {
   const changed = g.injuryChangesSincePublish || [];
   if (!rows.length && !changed.length) return `<details><summary>Injuries</summary><p class="meta">No injuries listed for either team in the feed at publish time.</p></details>`;
   return `<details><summary>Injuries &amp; downgrades</summary>
-    <ul class="list">${rows.map((r) => `<li><span><b>${esc(r.team)}</b> ${esc(r.player)} <span class="muted">· ${esc(r.status)}${r.detail ? ` (${esc(r.detail)})` : ''}</span></span><span class="num">${r.impact !== null ? `−${r.pts.toFixed(1)} pts` : '<span class="muted small">no history</span>'}</span></li>`).join('')}</ul>
+    <ul class="list">${rows.map((r) => `<li><span><b>${esc(r.team)}</b> ${esc(r.player)} <span class="muted">· ${esc(r.status)}${r.detail ? ` (${esc(r.detail)})` : ''}</span></span><span class="num">${r.impact !== null ? `−${r.pts.toFixed(1)} pts` : '<span class="muted small">no history</span>'}</span></li>${r.source ? `<li class="small"><span class="muted">↳ from news, not yet in the official feed: <a href="${esc(r.source)}" target="_blank" rel="noopener">source</a></span></li>` : ''}`).join('')}</ul>
     <p class="meta">Downgrade = P(absent) × player impact (posterior) × share of recent games played. Capped at 10 pts per team.</p>
     ${changed.length ? `<p class="meta"><b>Changed since the pick was published:</b> ${changed.map((c) => `${esc(c.team)} ${esc(c.player)}: ${esc(c.status)}`).join('; ')}. The published probability does not include these changes.</p>` : ''}
   </details>`;
@@ -97,7 +98,7 @@ function pulse(g) {
 function watch(g) {
   const w = g.watch;
   if (!w?.listings?.length) return `<details><summary>Watch</summary><p class="meta">${esc(w?.note || 'Broadcast listing not available.')}</p></details>`;
-  return `<details open><summary>Watch</summary><ul class="list">${w.listings.map((l) => `<li><span><b>${esc(l.name)}</b> <span class="muted small">${esc(l.marketLabel)} · ${l.kind === 'streaming' ? 'stream' : 'TV'}</span></span><span class="chip ${l.access === 'free' ? 'free' : ''}" title="${esc(l.how)}">${esc(l.label)}</span></li>`).join('')}</ul>${w.note ? `<p class="meta">${esc(w.note)}</p>` : ''}</details>`;
+  return `<details open><summary>Watch</summary>${watchButtons(g)}<ul class="list">${w.listings.map((l) => `<li><span><b>${esc(l.name)}</b> <span class="muted small">${esc(l.marketLabel)} · ${l.kind === 'streaming' ? 'stream' : 'TV'}</span></span><span class="chip ${l.access === 'free' ? 'free' : ''}" title="${esc(l.how)}">${esc(l.label)}</span></li>`).join('')}</ul>${w.note ? `<p class="meta">${esc(w.note)}</p>` : ''}</details>`;
 }
 
 export function gameCard(g) {

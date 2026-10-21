@@ -5,8 +5,11 @@ import charts from './views/charts.js';
 import teams from './views/teams.js';
 import season from './views/season.js';
 import method from './views/method.js';
+import watch from './views/watch.js';
+import game from './views/game.js';
 
-const VIEWS = { today, pick, charts, teams, season, method };
+const VIEWS = { today, watch, pick, charts, teams, season, method, game };
+let current = null;
 const API = document.querySelector('meta[name="api-base"]')?.content || '';
 const view = document.getElementById('view');
 let state = null;
@@ -35,10 +38,12 @@ function header() {
 }
 
 function route() {
-  const name = (location.hash.replace(/^#\/?/, '').split('/')[0]) || 'today';
-  const v = VIEWS[name] ? name : 'today';
+  const [name, arg] = location.hash.replace(/^#\/?/, '').split('/');
+  const v = VIEWS[name || 'today'] ? name || 'today' : 'today';
+  current?.unmount?.();
+  current = null;
   for (const a of document.querySelectorAll('.tabs a')) a.removeAttribute('aria-current');
-  document.querySelector(`.tabs a[data-tab="${v}"]`)?.setAttribute('aria-current', 'page');
+  document.querySelector(`.tabs a[data-tab="${v === 'game' ? 'watch' : v}"]`)?.setAttribute('aria-current', 'page');
   header();
   if (!state) {
     view.innerHTML = loadError
@@ -47,14 +52,15 @@ function route() {
     if (v === 'method') view.innerHTML = VIEWS.method(null);
     return;
   }
-  view.innerHTML = VIEWS[v](state);
-  VIEWS[v].mount?.(view, state);
+  view.innerHTML = VIEWS[v](state, arg);
+  VIEWS[v].mount?.(view, state, arg);
+  current = VIEWS[v];
   window.scrollTo(0, 0);
 }
 
 addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', async () => {
-  if (document.visibilityState === 'visible') { await load(); route(); }
+  if (document.visibilityState === 'visible' && !location.hash.startsWith('#/game/')) { await load(); route(); }
 });
 
 // Shared tooltip for charts: any element with data-tip.

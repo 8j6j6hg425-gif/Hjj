@@ -33,7 +33,7 @@ try {
     const page = await ctx.newPage();
     page.on('console', (m) => { if (m.type() === 'error') errors.push(`[${scheme}] ${m.text()}`); });
     page.on('pageerror', (e) => errors.push(`[${scheme}] ${e.message}`));
-    for (const tab of ['today', 'pick', 'charts', 'teams', 'season', 'method']) {
+    for (const tab of ['today', 'watch', 'pick', 'charts', 'teams', 'season', 'method']) {
       await page.goto(`http://localhost:${PORT}/#/${tab}`);
       await page.waitForSelector('main h2');
       const text = await page.locator('main').innerText();
@@ -46,6 +46,10 @@ try {
           check(/Market = median of 3 books/.test(text), 'today: market labelled with books');
           check(/Subscription/.test(text), 'today: watch box classified');
           check(await page.locator('.banner').count() === 1, 'today: fixture banner shown');
+        }
+        if (tab === 'watch') {
+          check(/Watch settings/.test(text) && await page.locator('a.wbtn').count() >= 6, 'watch: provider buttons for your services');
+          check(!/password/i.test(await page.locator('input[type=password]').count() ? 'password' : ''), 'watch: no password fields anywhere');
         }
         if (tab === 'pick') check(/True probability \(model\)/.test(text) && /Why the model likes it/.test(text), 'pick: probability, price and reasons');
         if (tab === 'charts') {
@@ -60,6 +64,19 @@ try {
       if (tab === 'today') await page.locator('main details').nth(1).evaluate((d) => { d.open = true; });
       await page.screenshot({ path: path.join(OUT, `${scheme}-${tab}.png`) });
     }
+    // Game Mode on the live fixture game.
+    const state = await (await fetch(`http://localhost:${PORT}/api/state`)).json();
+    const liveId = [...state.slate].sort((a, b) => a.id.localeCompare(b.id))[0].id;
+    await page.goto(`http://localhost:${PORT}/#/game/${liveId}`);
+    await page.waitForSelector('.gm-bug .num');
+    const gm = await page.locator('#gm-root').innerText();
+    if (scheme === 'light') {
+      check(/Q3 · 5:32/.test(gm), 'game mode: live clock');
+      check(/Win probability \(live\)/i.test(gm) && /Shooting streaks/i.test(gm), 'game mode: live win probability + streaks');
+      check(/RUN · \w+ \d+–0/i.test(gm), 'game mode: scoring run flagged');
+    }
+    check(!(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1)), `${scheme}/game: no horizontal overflow`);
+    await page.screenshot({ path: path.join(OUT, `${scheme}-game.png`) });
     await ctx.close();
   }
   check(errors.length === 0, `no console errors${errors.length ? `: ${errors.join(' | ')}` : ''}`);

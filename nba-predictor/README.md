@@ -13,9 +13,9 @@ It also shows consensus picks, social chatter labelled as sentiment, and where t
 
 The app is mobile-first and iPhone-friendly. It ships as a PWA and wraps for the App Store with Capacitor. It has no framework and runs on Node ≥ 20.
 
-| Today | Pick of the Day | Charts | Season |
-| --- | --- | --- | --- |
-| ![](docs/screenshots/light-today.png) | ![](docs/screenshots/light-pick.png) | ![](docs/screenshots/light-charts.png) | ![](docs/screenshots/light-season.png) |
+| Today | Watch | Game Mode | Pick of the Day | Charts |
+| --- | --- | --- | --- | --- |
+| ![](docs/screenshots/light-today.png) | ![](docs/screenshots/light-watch.png) | ![](docs/screenshots/dark-game.png) | ![](docs/screenshots/light-pick.png) | ![](docs/screenshots/light-charts.png) |
 
 *The screenshots use the synthetic test feed (note the "Test mode" banner). They are not real games.*
 
@@ -40,6 +40,22 @@ npm run e2e               # iPhone-viewport screenshots + checks, light & dark
 | `NBA_NO_SCHEDULER=1` | Serve only; run refreshes from cron instead. |
 | `NBA_FIXTURE_DIR`, `NBA_NOW` | **Test mode only**: read feeds from fixture files and pin the clock. The UI shows a "Test mode" banner. |
 
+## Watching games
+
+- **Watch tab:** every game on the slate, live scores, and a button for each official place it airs. Your services come first, and free over-the-air options are always shown. Buttons open the provider's own app or site (Peacock, Prime Video, DIRECTV, the ESPN app, NBA League Pass), where you're already signed in. **The app never asks for or stores passwords.** It never embeds or re-streams video. It doesn't link to unlicensed streams.
+- **Network routing:**
+  - NBC → antenna (free), Peacock, DIRECTV
+  - Peacock / NBCSN → Peacock
+  - Prime Video → Prime
+  - ABC → antenna (free), DIRECTV, the ESPN app
+  - ESPN → DIRECTV, the ESPN app
+  - NBA TV → DIRECTV
+  - local channels → DIRECTV in-market, League Pass out-of-market
+
+  Netflix carries no live NBA games, so it never appears as an option.
+- **Over the air:** enter your local ABC/NBC/CBS/FOX channel numbers in Watch settings (look them up on the [FCC DTV Reception Maps](https://www.fcc.gov/media/engineering/dtvmaps)). With an **HDHomeRun** network tuner on your Wi-Fi, the antenna button plays the live channel in VLC (`vlc-x-callback://…/stream?url=http://<tuner>:5004/auto/v<channel>`). Settings are kept only on the device.
+- **Game Mode** (`#/game/<id>`) is a dark, broadcast-style live companion, inspired by stats-overlay telecasts such as Peacock's Performance View. It shows the scorebug, live win probability with its path through the game, shooting streaks, scoring runs, leaders, a team-stat comparison, the linescore and play-by-play. It refreshes every 15 s from `GET /api/live/<id>` (ESPN game summary, cached 15 s). It sits beside the video in the provider's app and shows no video itself.
+
 ## The math stack
 
 1. **Elo** for all 30 teams, replayed from two seasons back and updated after every final. K = 20, home +70, a margin-of-victory multiplier, and 25% regression to 1505 between seasons. 28 Elo ≈ 1 point.
@@ -52,7 +68,8 @@ npm run e2e               # iPhone-viewport screenshots + checks, light & dark
    - injuries, as a Bayesian downgrade: Game Score per 36 minutes above replacement, shrunk toward zero (prior worth 5 games) × P(absent | status) × share of recent games played, capped at 10 points
 5. **Market comparison.** Moneylines become implied probabilities, then no-vig probabilities, taking the median across books. The book names and snapshot time are shown. Gaps of 3+ points are flagged.
 6. **Consensus.** This model, the ESPN Matchup Predictor, the market, and cited picks from public sites (AI research step).
-7. **Social pulse.** A cited summary of chatter, labelled as sentiment. It is never an input to the math.
+7. **Late injury news** (AI research step): players reported out, doubtful, questionable or probable in the last 24 hours who aren't in the feed yet. Each must have a source link. They feed the same Bayesian downgrade and are marked "from news". The feed wins on conflicts.
+8. **Social pulse.** A cited summary of chatter, labelled as sentiment. It is never an input to the math.
 
 Final spread = 0.5 × Elo + 0.5 × efficiency, plus the adjustments.
 
@@ -84,14 +101,15 @@ The app's "today" flips at 06:00 MST, so last night's slate (with results) stays
 
 ```
 server/
-  index.js            HTTP: static PWA, GET /api/state (gzip + ETag), /api/health, POST /api/refresh
+  index.js            HTTP: static PWA, GET /api/state (gzip + ETag), /api/live/<id>, /api/health, POST /api/refresh
+  live.js             Game Mode feed: score, clock, runs, streaks, leaders, live win probability
   scheduler.js        Phoenix-time cadence
   refresh.js          pipeline: seasons → box scores → backtest → slate → lock → grade → state.json
   sources/espn.js     feed client + parsers;  sources/http.js fetch w/ retries
   model/              elo · efficiency · adjust · montecarlo · market · predict · calibration
   enrich/             broadcast (FREE/subscription) · insights (consensus + pulse)
   teams.js            30 teams, aliases, travel geometry
-public/               PWA: Today · Pick · Charts · Teams · Season · Method
+public/               PWA: Today · Watch (+ Game Mode) · Pick · Charts · Teams · Season · Method
 test/                 unit + pipeline tests, synthetic fixture generator, e2e screenshots
 ```
 

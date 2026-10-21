@@ -265,12 +265,27 @@ export async function refreshAll({ now = clockNow(), republish = false, log = co
     try { leagueInj = await espn.leagueInjuries(); } catch (e) { log.warn?.(`[refresh] injuries: ${e.message}`); }
   }
 
+  // Research (consensus, pulse, cited late injury news) runs before the model so
+  // cited injury news can feed the injury downgrade. Cached for the day.
+  let insights = store.read(`insights/${day}.json`);
+  const slateIds = slateGames.map((g) => g.id).join();
+  if (!insights || insights.gameIds?.join() !== slateIds || republish) {
+    insights = await gatherInsights(slateGames, day, log);
+    insights.gameIds = slateGames.map((g) => g.id);
+    insights.at = at;
+    if (slateGames.length) store.write(`insights/${day}.json`, insights);
+  }
+
   const prevSnap = store.read(`predictions/${day}.json`);
   const locked = Object.fromEntries((prevSnap?.games || []).map((p) => [p.id, p]));
   const slate = [];
   for (const g of slateGames) {
     const ex = extras[g.id];
-    const inj = ex.injuries.length ? ex.injuries : leagueInj.filter((i) => i.team === g.home.abbr || i.team === g.away.abbr);
+    const feedInj = ex.injuries.length ? ex.injuries : leagueInj.filter((i) => i.team === g.home.abbr || i.team === g.away.abbr);
+    // Cited news adds players the feed doesn't list yet; the feed wins on conflicts.
+    const listed = new Set(feedInj.map((i) => String(i.player).toLowerCase()));
+    const news = (insights?.byGame?.[g.id]?.injuryNews || []).filter((n) => !listed.has(n.player.toLowerCase()));
+    const inj = [...feedInj, ...news];
     const books = ex.books.length ? ex.books : g.odds;
     const snaps = oddsSnapshot(g.id, books, at);
     let prediction;
@@ -301,7 +316,7 @@ export async function refreshAll({ now = clockNow(), republish = false, log = co
       id: g.id, day: g.day, date: g.date, status: g.status, statusDetail: g.statusDetail, neutral: g.neutral, note: g.note,
       home: g.home, away: g.away,
       venue: ex.venue || g.venue,
-      watch: watchBox(ex.broadcasts.length ? ex.broadcasts : g.broadcasts),
+      watch: watchBox(ex.broadcasts.length ? ex.broadcasts : g.broadcasts, g),
       prediction, publishedAt,
       latestMarket: latest, oddsSnapshots: snaps.map((s) => ({ at: s.at, books: s.books })),
       injuries: inj, injuryChangesSincePublish: publishedAt === at ? [] : changedInjuries,
@@ -315,14 +330,6 @@ export async function refreshAll({ now = clockNow(), republish = false, log = co
   if (toLock.length) store.write(`predictions/${day}.json`, { day, season: C.season, publishedAt: prevSnap?.publishedAt || at, pick, games: toLock });
 
   // Consensus + pulse (sources cited; pulse never touches the math).
-  const prevInsights = store.read(`insights/${day}.json`);
-  let insights = prevInsights;
-  if (!insights || insights.gameIds?.join() !== slate.map((s) => s.id).join() || republish) {
-    insights = await gatherInsights(slateGames, day, log);
-    insights.gameIds = slate.map((s) => s.id);
-    insights.at = at;
-    if (slate.length) store.write(`insights/${day}.json`, insights);
-  }
   for (const s of slate) {
     const got = insights?.byGame?.[s.id] || { consensus: [], pulse: null };
     const sources = [

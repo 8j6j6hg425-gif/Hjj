@@ -123,3 +123,31 @@ test('dayKey uses the requested zone', () => {
   assert.equal(dayKey('2026-10-22T05:30:00Z', 'America/Phoenix'), '2026-10-21');
   assert.equal(dayKey('2026-10-22T05:30:00Z', 'America/New_York'), '2026-10-22');
 });
+
+test('watch options: your services per network, antenna for free OTA', async () => {
+  const { watchOptions, watchBox } = await import('../../server/enrich/broadcast.js');
+  const g = { home: { name: 'Boston Celtics' }, away: { name: 'New York Knicks' } };
+  const svc = (name, market = 'national') => watchOptions({ name, market, ...classify(name) }, g).map((o) => o.service);
+  assert.deepEqual(svc('NBC'), ['antenna', 'peacock', 'directv']);
+  assert.deepEqual(svc('Peacock'), ['peacock']);
+  assert.deepEqual(svc('Prime Video'), ['prime']);
+  assert.deepEqual(svc('ESPN'), ['directv', 'espn']);
+  assert.deepEqual(svc('ABC'), ['antenna', 'directv', 'espn']);
+  assert.ok(!svc('NBC').includes('netflix'));
+  assert.deepEqual(svc('Some RSN', 'home'), ['directv', 'leaguepass']);
+  const prime = watchOptions({ name: 'Prime Video', market: 'national' }, g)[0];
+  assert.match(prime.url, /^https:\/\/www\.amazon\.com\/s\?k=NBA%20New%20York%20Knicks%20Boston%20Celtics&i=instant-video$/);
+  assert.equal(watchBox([{ name: 'NBC', market: 'national', kind: 'tv' }, { name: 'Peacock', market: 'national', kind: 'streaming' }], g).options.filter((o) => o.service === 'peacock').length, 2);
+});
+
+test('insights: cited injury news is kept, uncited or wrong-team news dropped', () => {
+  const games = [{ id: '1', home: { abbr: 'NYK' }, away: { abbr: 'BOS' } }];
+  const out = sanitize({ games: [{ gameId: '1', consensus: [], pulse: null, injuryNews: [
+    { team: 'BOS', player: 'A Player', status: 'Out', url: 'https://news.example/a' },
+    { team: 'BOS', player: 'B Player', status: 'Out', url: '' },
+    { team: 'LAL', player: 'C Player', status: 'Out', url: 'https://news.example/c' },
+    { team: 'NYK', player: 'D Player', status: 'Maybe', url: 'https://news.example/d' },
+  ] }] }, games);
+  assert.deepEqual(out['1'].injuryNews.map((n) => n.player), ['A Player']);
+  assert.equal(out['1'].injuryNews[0].fromNews, true);
+});

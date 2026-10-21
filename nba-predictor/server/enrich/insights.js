@@ -18,7 +18,7 @@ const SCHEMA = {
       items: {
         type: 'object',
         additionalProperties: false,
-        required: ['gameId', 'consensus', 'pulse'],
+        required: ['gameId', 'consensus', 'injuryNews', 'pulse'],
         properties: {
           gameId: { type: 'string' },
           consensus: {
@@ -31,6 +31,21 @@ const SCHEMA = {
                 source: { type: 'string' },
                 pick: { type: 'string', description: 'Team abbreviation the source picks to win' },
                 winProbability: { type: ['number', 'null'], description: '0-1 if the source publishes one, else null' },
+                url: { type: 'string' },
+              },
+            },
+          },
+          injuryNews: {
+            type: 'array',
+            description: 'Players reported out or limited for this game in news published in the last 24 hours',
+            items: {
+              type: 'object',
+              additionalProperties: false,
+              required: ['team', 'player', 'status', 'url'],
+              properties: {
+                team: { type: 'string', description: 'Team abbreviation' },
+                player: { type: 'string' },
+                status: { type: 'string', enum: ['Out', 'Doubtful', 'Questionable', 'Probable'] },
                 url: { type: 'string' },
               },
             },
@@ -75,7 +90,10 @@ export function sanitize(raw, games) {
     const pulse = sources.length && item.pulse?.summary
       ? { kind: 'sentiment', summary: String(item.pulse.summary).slice(0, 400), tone: item.pulse.tone, sources }
       : null;
-    out[g.id] = { consensus, pulse };
+    const injuryNews = (item.injuryNews || [])
+      .filter((n) => isUrl(n.url) && teams.includes(String(n.team).toUpperCase()) && ['Out', 'Doubtful', 'Questionable', 'Probable'].includes(n.status) && n.player)
+      .map((n) => ({ team: String(n.team).toUpperCase(), playerId: null, player: String(n.player).slice(0, 60), status: n.status, detail: 'reported in news', source: n.url, fromNews: true }));
+    out[g.id] = { consensus, injuryNews, pulse };
   }
   return out;
 }
@@ -87,7 +105,8 @@ async function viaClaude(games, day) {
   const prompt = `NBA slate for ${day} (US Eastern date):\n${slate}\n\n` +
     'For each game, search the web and report:\n' +
     '1. consensus: picks published for this specific game by public prediction models or sites (for example ESPN BPI, Basketball-Reference, Dimers, The Athletic, Action Network, Covers, Oddshark). Include a source only if you found its pick for this game on a page you can cite, with its published win probability when it gives one. Do not include sportsbook odds; those are collected separately.\n' +
-    '2. pulse: a one- or two-sentence neutral summary of current online chatter about the game (X, Reddit, news): storylines, injury buzz, which side fans and writers lean toward. Cite up to 4 pages. If you find nothing current, say so in the summary, set tone to "quiet", and leave sources empty.\n' +
+    '2. injuryNews: players reported out, doubtful, questionable or probable for this game in reporting from the last 24 hours (team beat writers, official injury reports, league news). One entry per player with the page you read it on.\n' +
+    '3. pulse: a one- or two-sentence neutral summary of current online chatter about the game (X, Reddit, news): storylines, injury buzz, which side fans and writers lean toward. Cite up to 4 pages. If you find nothing current, say so in the summary, set tone to "quiet", and leave sources empty.\n' +
     'Never estimate or invent a pick, probability, quote or URL. Return every game id listed above.';
   const messages = [{ role: 'user', content: prompt }];
   let msg;
@@ -117,7 +136,7 @@ async function viaHeadlines(games) {
   const out = {};
   for (const g of games) {
     const items = [...(news[g.home.abbr] || []).slice(0, 2), ...(news[g.away.abbr] || []).slice(0, 2)].filter((a) => a && !a.error);
-    out[g.id] = { consensus: [], pulse: items.length ? { kind: 'headlines', summary: null, tone: null, sources: items.map((a) => ({ title: a.title, url: a.url })) } : null };
+    out[g.id] = { consensus: [], injuryNews: [], pulse: items.length ? { kind: 'headlines', summary: null, tone: null, sources: items.map((a) => ({ title: a.title, url: a.url })) } : null };
   }
   return out;
 }

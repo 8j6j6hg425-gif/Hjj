@@ -58,6 +58,17 @@ no-vig(home) = implied_home / (implied_home + implied_away)</div>
   </section>
 
   <section class="card">
+    <h3>Late injury news</h3>
+    <p>When the AI research step is configured, it also searches the last 24 hours of reporting (beat writers, official injury reports, league news) for players the official feed doesn't list yet. Each one must come with a source link. These players enter the same Bayesian injury downgrade and are marked "from news" with that link. When the feed and the news disagree, the feed wins.</p>
+  </section>
+
+  <section class="card">
+    <h3>Live win probability (Game Mode)</h3>
+    <div class="formula">P(home) = Φ((lead + spread·f) / (σ·√f)),   f = minutes left / 48</div>
+    <p>At tip-off this equals the pregame model; as time runs out the current lead dominates. σ is the same calibrated value the simulation uses. ESPN's own live number is shown next to it when the feed has one.</p>
+  </section>
+
+  <section class="card">
     <h3>7 · Social pulse</h3>
     <p>A short summary of current chatter (X, Reddit, news) with links. It is labelled as sentiment and is <b>never</b> an input to the math. Without the AI research step configured, it shows the latest team headlines instead.</p>
   </section>

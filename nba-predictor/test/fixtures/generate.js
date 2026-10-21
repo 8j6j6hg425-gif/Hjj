@@ -114,8 +114,42 @@ export function generate(outDir, today = '2026-10-21', opener = '2026-10-19') {
             { type: { shortName: 'TV' }, market: { type: 'Home' }, media: { shortName: 'FanDuel SN' } },
           ];
           comp.odds = [book('Fixture Book A', 0)];
+          // The first slate game's summary is mid-game (3rd quarter) so Game Mode can be exercised.
+          let header = { id, competitions: [comp] };
+          let liveExtras = {};
+          if (i === 0) {
+            const lc = structuredClone(comp);
+            lc.status = { displayClock: '5:32', period: 3, type: { state: 'in', completed: false, name: 'STATUS_IN_PROGRESS', shortDetail: '5:32 - 3rd' } };
+            lc.competitors[0].score = '78'; lc.competitors[0].linescores = [{ value: 28 }, { value: 30 }, { value: 20 }];
+            lc.competitors[1].score = '71'; lc.competitors[1].linescores = [{ value: 25 }, { value: 27 }, { value: 19 }];
+            header = { id, competitions: [lc] };
+            const hid = espnId[home]; const aid = espnId[away];
+            const plays = [];
+            let hsc = 65; let asc = 66;
+            const seq = [[aid, 2], [hid, 0], [aid, 3], [hid, 3], [hid, 2], [aid, 0], [hid, 3], [hid, 2], [hid, 3]];
+            seq.forEach(([tid, v], k) => {
+              const isHome = tid === hid;
+              if (isHome) hsc += v; else asc += v;
+              const who = isHome ? `${home}1` : `${away}2`;
+              plays.push({ id: String(9000 + k), period: { number: 3 }, clock: { displayValue: `${11 - k}:0${k % 6}` }, team: { id: tid }, shootingPlay: true, scoringPlay: v > 0, scoreValue: v, participants: [{ athlete: { id: who } }], homeScore: hsc, awayScore: asc,
+                text: `${isHome ? `${home} Player 2` : `${away} Player 3`} ${v ? 'makes' : 'misses'} ${v === 3 ? '26-foot three point jumper' : '14-foot jumper'}` });
+            });
+            const hb2 = box(home, 78, 70); const ab2 = box(away, 71, 70);
+            liveExtras = {
+              plays,
+              winprobability: plays.map((pl, k) => ({ playId: pl.id, homeWinPercentage: 0.55 + k * 0.012 })),
+              boxscore: {
+                teams: [{ team: { abbreviation: home }, statistics: teamStats(hb2) }, { team: { abbreviation: away }, statistics: teamStats(ab2) }],
+                players: [
+                  { team: { abbreviation: home }, statistics: [{ labels: LABELS, athletes: players(hb2) }] },
+                  { team: { abbreviation: away }, statistics: [{ labels: LABELS, athletes: players(ab2) }] },
+                ],
+              },
+            };
+          }
           put(`${SITE}/summary?event=${id}`, {
-            header: { id, competitions: [comp] },
+            ...liveExtras,
+            header,
             gameInfo: { venue: comp.venue },
             pickcenter: [book('Fixture Book A', 0), book('Fixture Book B', 0.015), book('Fixture Book C', -0.01)],
             predictor: { homeTeam: { gameProjection: String((fair * 100).toFixed(1)) }, awayTeam: { gameProjection: String(((1 - fair) * 100).toFixed(1)) } },

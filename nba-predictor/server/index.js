@@ -8,6 +8,7 @@ import crypto from 'node:crypto';
 import * as store from './store.js';
 import { startScheduler, runRefresh } from './scheduler.js';
 import { useFixtures } from './fixtures.js';
+import { liveGame } from './live.js';
 
 const PORT = Number(process.env.PORT || 8788);
 const PUBLIC_DIR = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../public');
@@ -55,6 +56,15 @@ const server = http.createServer(async (req, res) => {
       const raw = fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
       if (!raw) return sendJson(req, res, 503, { error: 'No data yet. The first refresh is still running or failed.', meta: store.read('meta.json') });
       return sendJson(req, res, 200, raw);
+    }
+    const live = /^\/api\/live\/(\d{4,12})$/.exec(url.pathname);
+    if (live && req.method === 'GET') {
+      try {
+        const data = await liveGame(live[1]);
+        return data ? sendJson(req, res, 200, data) : sendJson(req, res, 404, { error: 'game not in feed' });
+      } catch (e) {
+        return sendJson(req, res, 502, { error: `live feed unavailable: ${e.message}` });
+      }
     }
     if (url.pathname === '/api/health') {
       const s = store.read('state.json');
