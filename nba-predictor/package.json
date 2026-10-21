@@ -1,0 +1,29 @@
+{
+  "name": "nba-game-theory-predictor",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Game Theory Bot: daily NBA predictions with transparent, calibrated math (Elo, efficiency, Monte Carlo, adjustments, market comparison).",
+  "type": "module",
+  "main": "server/index.js",
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node --watch server/index.js",
+    "refresh": "node scripts/refresh.js",
+    "icons": "node scripts/make-icons.js",
+    "test": "node --test test/unit/*.test.js",
+    "e2e": "node test/e2e/screens.js",
+    "cap:sync": "npx cap sync ios"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "optionalDependencies": {
+    "@anthropic-ai/sdk": "^0.133.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.6.9",
+    "@capacitor/core": "^7.6.9",
+    "@capacitor/ios": "^7.6.9",
+    "playwright-core": "^1.55.0"
+  }
+}

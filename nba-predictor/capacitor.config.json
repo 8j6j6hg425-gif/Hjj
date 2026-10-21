@@ -1,0 +1,7 @@
+{
+  "appId": "app.gametheorybot.nba",
+  "appName": "Game Theory Bot",
+  "webDir": "public",
+  "ios": { "contentInset": "never", "backgroundColor": "#121211" },
+  "server": { "iosScheme": "https" }
+}
