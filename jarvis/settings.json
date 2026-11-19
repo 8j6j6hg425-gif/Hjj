@@ -1,0 +1,19 @@
+{
+  "persona": "JARVIS",
+  "server": { "host": "127.0.0.1", "port": 8765 },
+  "galaxy": { "root": "~/workspace", "max_nodes": 3000 },
+  "brain": {
+    "current": "opus",
+    "opus_model": "opus",
+    "allow_fable": false,
+    "fable_model": "",
+    "timeout_seconds": 180
+  },
+  "voice": {
+    "engine": "auto",
+    "voice_id": "",
+    "local_voice": "en-gb-x-rp",
+    "api_key_env": "ELEVENLABS_API_KEY"
+  },
+  "render": { "photoreal_enabled": false }
+}

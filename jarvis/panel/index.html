@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JARVIS</title>
+<style>
+  :root { --bg:#05080d; --panel:#0b121c; --line:#16324a; --cyan:#38d6f5; --text:#cfe8f5; --dim:#6f8ea3; --warn:#f5a638; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; height:100%; background:var(--bg); color:var(--text);
+    font:14px/1.45 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { display:flex; align-items:center; gap:12px; padding:10px 16px; border-bottom:1px solid var(--line); }
+  header h1 { margin:0; font-size:16px; letter-spacing:.35em; color:var(--cyan); }
+  .pill { font-size:12px; padding:2px 8px; border:1px solid var(--line); border-radius:99px; color:var(--dim); }
+  .pill.on { color:var(--cyan); border-color:var(--cyan); }
+  main { display:grid; grid-template-columns: 1fr 1.3fr 360px; gap:1px; background:var(--line); height:calc(100% - 49px); }
+  section { background:var(--panel); position:relative; min-height:0; display:flex; flex-direction:column; }
+  section > h2 { margin:0; padding:8px 12px; font-size:11px; letter-spacing:.2em; color:var(--dim); text-transform:uppercase; }
+  .view { flex:1; min-height:0; position:relative; }
+  .view canvas { display:block; width:100%; height:100%; }
+  .tools { display:flex; flex-wrap:wrap; gap:6px; padding:8px 12px; border-top:1px solid var(--line); }
+  button { background:#0f1d2b; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:6px 10px; cursor:pointer; font:inherit; }
+  button:hover { border-color:var(--cyan); }
+  button.mic.live { background:var(--cyan); color:#001; }
+  #tip { position:absolute; pointer-events:none; background:#000c; border:1px solid var(--line); padding:4px 8px; border-radius:4px; font-size:12px; display:none; }
+  #partinfo { position:absolute; left:12px; bottom:12px; right:12px; background:#000a; border:1px solid var(--line); border-radius:6px; padding:8px 10px; display:none; }
+  #chat { flex:1; overflow:auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
+  .msg { padding:7px 10px; border-radius:8px; max-width:92%; white-space:pre-wrap; }
+  .msg.you { align-self:flex-end; background:#12314a; }
+  .msg.jarvis { align-self:flex-start; background:#0f1d2b; border:1px solid var(--line); }
+  form { display:flex; gap:6px; padding:8px 12px; border-top:1px solid var(--line); }
+  input[type=text] { flex:1; min-width:0; background:#050b12; color:var(--text); border:1px solid var(--line); border-radius:6px; padding:8px; font:inherit; }
+  #voicebar { font-size:12px; color:var(--dim); padding:0 12px 8px; }
+  #voicebar.bad { color:var(--warn); }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; grid-auto-rows: 42vh 52vh auto; height:auto; }
+    section.chatcol { min-height:70vh; }
+    header { padding:10px 16px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>J.A.R.V.I.S.</h1>
+  <span class="pill" id="brainpill">brain …</span>
+  <span class="pill" id="voicepill">voice …</span>
+</header>
+<main>
+  <section>
+    <h2>Brain map</h2>
+    <div class="view" id="galaxy"><div id="tip"></div></div>
+    <div class="tools"><button id="regalaxy">Refresh map</button><span class="pill" id="starcount"></span></div>
+  </section>
+  <section>
+    <h2 id="benchname">Workshop</h2>
+    <div class="view" id="workshop"><div id="partinfo"></div></div>
+    <div class="tools">
+      <button data-act="explode">Explode</button>
+      <button data-act="assemble">Assemble</button>
+      <button data-act="undo">Undo</button>
+      <label><button type="button" id="uploadbtn">Floor plan → 3D</button>
+        <input type="file" id="upload" accept="image/*" hidden></label>
+      <button id="savepic">Save picture</button>
+    </div>
+  </section>
+  <section class="chatcol">
+    <h2>JARVIS</h2>
+    <div id="chat"></div>
+    <div id="voicebar"></div>
+    <form id="f">
+      <button type="button" class="mic" id="mic" title="Talk to JARVIS">🎙</button>
+      <input type="text" id="t" placeholder="Build an arc reactor…" autocomplete="off">
+      <button>Send</button>
+    </form>
+  </section>
+</main>
+<audio id="voice" preload="none"></audio>
+<script type="module">
+import * as THREE from './vendor/three.module.js';
+import { OrbitControls } from './vendor/OrbitControls.js';
+
+const $ = s => document.querySelector(s);
+const api = (p, body) => fetch(p, body === undefined ? {} : {method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)}).then(r => r.json());
+
+function makeView(el, cam) {
+  const renderer = new THREE.WebGLRenderer({antialias:true, preserveDrawingBuffer:true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  el.prepend(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
+  camera.position.set(...cam);
+  const controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  const resize = () => { const w = el.clientWidth, h = el.clientHeight || 300; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); };
+  new ResizeObserver(resize).observe(el); resize();
+  return {renderer, scene, camera, controls, el};
+}
+
+// ---------- Brain map (galaxy)
+const G = makeView($('#galaxy'), [0, 25, 70]);
+G.controls.autoRotate = true; G.controls.autoRotateSpeed = 0.4;
+let galaxyPoints = null, galaxyNodes = [];
+const EXT = {md:'#38d6f5', txt:'#9fd3e8', py:'#f2d335', js:'#f0a030', ts:'#4f8fe0', json:'#a46bf2', html:'#ef6f6f', css:'#3fae5a', png:'#ef6fb0', jpg:'#ef6fb0', pdf:'#f5643a'};
+async function loadGalaxy() {
+  const g = await api('/api/galaxy');
+  galaxyNodes = g.nodes;
+  G.scene.clear();
+  const pos = [], col = [], c = new THREE.Color();
+  for (const n of g.nodes) {
+    pos.push(...n.pos);
+    c.set(n.type === 'folder' ? '#ffffff' : (EXT[n.ext] || '#5f7f99'));
+    col.push(c.r, c.g, c.b);
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  galaxyPoints = new THREE.Points(geo, new THREE.PointsMaterial({size:0.7, vertexColors:true, transparent:true, opacity:.95}));
+  G.scene.add(galaxyPoints);
+  const idx = Object.fromEntries(g.nodes.map((n, i) => [n.id, i])), lp = [];
+  for (const [a, b] of g.links) if (a in idx && b in idx) lp.push(...g.nodes[idx[a]].pos, ...g.nodes[idx[b]].pos);
+  const lg = new THREE.BufferGeometry(); lg.setAttribute('position', new THREE.Float32BufferAttribute(lp, 3));
+  G.scene.add(new THREE.LineSegments(lg, new THREE.LineBasicMaterial({color:0x16324a, transparent:true, opacity:.5})));
+  $('#starcount').textContent = `${g.nodes.length} stars · ${g.root}`;
+}
+const ray = new THREE.Raycaster(); ray.params.Points.threshold = 0.6;
+G.renderer.domElement.addEventListener('pointermove', e => {
+  if (!galaxyPoints) return;
+  const r = G.renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX - r.left) / r.width * 2 - 1, y:-(e.clientY - r.top) / r.height * 2 + 1}, G.camera);
+  const hit = ray.intersectObject(galaxyPoints)[0], tip = $('#tip');
+  if (hit) { tip.style.display = 'block'; tip.style.left = (e.clientX - r.left + 12) + 'px'; tip.style.top = (e.clientY - r.top + 8) + 'px'; tip.textContent = galaxyNodes[hit.index].name; }
+  else tip.style.display = 'none';
+});
+
+// ---------- Workshop
+const W = makeView($('#workshop'), [4, 3.5, 6]);
+W.scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x101820, 1.1));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(5, 8, 6); W.scene.add(sun);
+const grid = new THREE.GridHelper(12, 24, 0x1f4a6a, 0x10283a); grid.position.y = -0.01; W.scene.add(grid);
+const bench = new THREE.Group(); W.scene.add(bench);
+let objKey = '', meshes = [], explodeT = 0, explodeTarget = 0;
+const D = Math.PI / 180;
+function geom(p) {
+  const [a, b, c] = p.size;
+  switch (p.shape) {
+    case 'box': return new THREE.BoxGeometry(a, b, c);
+    case 'cylinder': return new THREE.CylinderGeometry(a, a, b, 40);
+    case 'cone': return new THREE.ConeGeometry(a, b, 40);
+    case 'sphere': return new THREE.SphereGeometry(a, 40, 24);
+    case 'torus': return new THREE.TorusGeometry(a, b, 20, 80);
+  }
+}
+function showObject(o) {
+  const key = JSON.stringify(o && o.parts);
+  if (o) explodeTarget = o.exploded ? 1 : 0;
+  $('#benchname').textContent = o ? `Workshop · ${o.name} · ${o.parts.length} parts` : 'Workshop';
+  if (key === objKey) return;
+  objKey = key; bench.clear(); meshes = [];
+  if (!o) return;
+  for (const p of o.parts) {
+    const glow = /core|light|glow|lens/i.test(p.name);
+    const m = new THREE.Mesh(geom(p), new THREE.MeshStandardMaterial({color:p.color, metalness:.55, roughness:.35,
+      emissive: glow ? p.color : 0x000000, emissiveIntensity: glow ? .8 : 0}));
+    m.rotation.set(p.rot[0] * D, p.rot[1] * D, p.rot[2] * D);
+    m.userData = p; bench.add(m); meshes.push(m);
+  }
+  // frame the new object
+  const r = Math.max(...o.parts.map(p => Math.hypot(...p.pos) + Math.max(...p.size)));
+  W.camera.position.set(r * 2.6, r * 2.1, r * 3.8); W.controls.target.set(0, 0, 0);
+}
+W.renderer.domElement.addEventListener('click', e => {
+  const r = W.renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera({x:(e.clientX - r.left) / r.width * 2 - 1, y:-(e.clientY - r.top) / r.height * 2 + 1}, W.camera);
+  const hit = ray.intersectObjects(meshes)[0], info = $('#partinfo');
+  if (hit) { info.style.display = 'block'; info.textContent = `${hit.object.userData.name}: ${hit.object.userData.desc}`; }
+  else info.style.display = 'none';
+});
+
+function loop() {
+  explodeT += (explodeTarget - explodeT) * 0.08;
+  for (const m of meshes) { const p = m.userData; m.position.set(p.pos[0] + p.explode[0] * explodeT, p.pos[1] + p.explode[1] * explodeT, p.pos[2] + p.explode[2] * explodeT); }
+  for (const v of [G, W]) { v.controls.update(); v.renderer.render(v.scene, v.camera); }
+  requestAnimationFrame(loop);
+}
+loop();
+
+// ---------- JARVIS panel
+let lastChat = 0, lastVoice = 0, busy = false;
+function renderChat(chat) {
+  const box = $('#chat');
+  if (!chat.length) { box.innerHTML = '<div class="msg jarvis">Good evening, sir. Say "build an arc reactor", or ask me anything.</div>'; return; }
+  if (chat[chat.length - 1].ts === lastChat) return;
+  lastChat = chat[chat.length - 1].ts;
+  box.innerHTML = '';
+  for (const m of chat) { const d = document.createElement('div'); d.className = 'msg ' + m.who; d.textContent = m.text; box.append(d); }
+  box.scrollTop = box.scrollHeight;
+}
+async function refresh() {
+  const s = await api('/api/state');
+  showObject(s.object); renderChat(s.chat);
+  $('#brainpill').textContent = `brain: ${s.brain.current}${s.brain.online ? '' : ' (offline rules)'}`;
+  $('#brainpill').classList.toggle('on', s.brain.online);
+  const v = s.voice || {};
+  $('#voicepill').textContent = v.ok ? `voice: ${v.engine}` : 'voice: off';
+  $('#voicepill').classList.toggle('on', !!v.ok);
+  if (v.ts && v.ts !== lastVoice) {
+    if (lastVoice && v.ok && v.file) { const a = $('#voice'); a.src = '/voice/' + v.file + '?t=' + v.ts; a.play().catch(() => {}); }
+    $('#voicebar').textContent = v.ok ? '' : 'Not spoken aloud: no voice engine is configured on this machine.';
+    $('#voicebar').className = v.ok ? '' : 'bad';
+    lastVoice = v.ts;
+  }
+}
+async function send(text) {
+  if (!text.trim() || busy) return;
+  busy = true; $('#t').value = ''; $('#t').placeholder = 'JARVIS is thinking…';
+  const d = document.createElement('div'); d.className = 'msg you'; d.textContent = text; $('#chat').append(d);
+  try { await api('/api/say', {text}); } finally { busy = false; $('#t').placeholder = 'Ask JARVIS…'; refresh(); }
+}
+$('#f').addEventListener('submit', e => { e.preventDefault(); send($('#t').value); });
+document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => api('/api/' + b.dataset.act, {}).then(refresh));
+$('#regalaxy').onclick = () => api('/api/galaxy', {}).then(loadGalaxy);
+$('#uploadbtn').onclick = () => $('#upload').click();
+$('#upload').onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  await fetch('/api/image', {method:'POST', headers:{'X-Kind':'floor plan', 'X-Ext':(f.name.split('.').pop() || 'png')}, body:f});
+  refresh();
+};
+$('#savepic').onclick = () => { W.renderer.render(W.scene, W.camera); const a = document.createElement('a'); a.href = W.renderer.domElement.toDataURL('image/png'); a.download = 'jarvis-workshop.png'; a.click(); };
+
+// Mic in: the browser only listens. JARVIS's voice always comes from the server.
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+if (!SR) $('#mic').title = 'Speech input is not supported in this browser';
+$('#mic').onclick = () => {
+  if (!SR) return alert('This browser has no speech recognition. Type instead, sir.');
+  const r = new SR(); r.lang = 'en-GB'; r.interimResults = false;
+  $('#mic').classList.add('live');
+  r.onresult = e => send(e.results[0][0].transcript);
+  r.onend = () => $('#mic').classList.remove('live');
+  r.start();
+};
+// Manual input stops JARVIS: typing interrupts any voice playing.
+$('#t').addEventListener('input', () => $('#voice').pause());
+
+loadGalaxy(); refresh(); setInterval(refresh, 2000);
+</script>
+</body>
+</html>
