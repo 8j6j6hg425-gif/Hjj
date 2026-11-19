@@ -159,14 +159,24 @@ def brain_available() -> bool:
     return bool(shutil.which("claude")) and os.environ.get("JARVIS_OFFLINE") != "1"
 
 
+BUSY = {"n": 0}
+
+
 def brain(prompt: str, tools: str = "") -> str:
     if not brain_available():
         raise RuntimeError("brain offline")
+    BUSY["n"] += 1
+    try:
+        return _brain(prompt, tools)
+    finally:
+        BUSY["n"] -= 1
+
+
+def _brain(prompt: str, tools: str) -> str:
     cmd = ["claude", "-p", "--model", brain_model()]
     if tools:
         cmd += ["--allowedTools", tools]
-    cmd.append(prompt)
-    r = subprocess.run(cmd, capture_output=True, text=True, cwd=str(data_dir()),
+    r = subprocess.run(cmd, input=prompt, capture_output=True, text=True, cwd=str(data_dir()),
                        timeout=load_settings()["brain"].get("timeout_seconds", 180))
     if r.returncode != 0:
         raise RuntimeError((r.stderr or r.stdout).strip()[:300] or "brain error")
@@ -207,6 +217,7 @@ def finalize(obj: dict) -> dict:
         p.setdefault("rot", [0, 0, 0])
         p.setdefault("color", "#c0c6cc")
         p.setdefault("desc", "")
+        p["opacity"] = min(1.0, max(0.05, float(p.get("opacity", 1.0))))
         p["pos"] = [float(v) for v in (list(p.get("pos", [0, 0, 0])) + [0, 0, 0])[:3]]
         p["size"] = [max(0.01, float(v)) for v in (list(p.get("size", [1, 1, 1])) + [1, 1, 1])[:3]]
     c = [sum(p["pos"][k] for p in parts) / len(parts) for k in range(3)]
@@ -241,6 +252,23 @@ def offline_build(desc: str) -> dict:
                               (0.18, 0.28, 0.12), COLORS["copper"], "A copper induction coil wrapped around the ring.",
                               (0, 0, math.degrees(a))))
         return {"name": "arc reactor", "parts": parts}
+    if re.search(r"\b(yourself|your own|body|robot|android)\b", d):
+        A, K, E = "#c9ced4", "#1d1f23", "#2fd08a"
+        return {"name": "JARVIS body", "parts": [
+            part("foot", "aluminium foot", "cylinder", (0, 0.1, 0), (0.9, 0.2, 0.9), A, "The aluminium foot that keeps me upright, sir."),
+            part("pillar", "lower column", "cylinder", (0, 0.65, 0), (0.35, 0.9, 0.35), K, "Soft black column carrying power up from the base."),
+            part("waist", "waist ring", "torus", (0, 1.15, 0), (0.55, 0.06, 0.06), A, "A brushed ring at the waist.", (90, 0, 0)),
+            part("housing", "reactor housing", "cylinder", (0, 1.75, 0), (0.75, 1.0, 0.75), A, "Anodised aluminium housing around the reactor."),
+            part("reactor", "reactor core", "sphere", (0, 1.75, 0.62), (0.22, 0.22, 0.22), E, "The emerald reactor. My heart, if you'll forgive the sentiment."),
+            part("ring", "reactor ring", "torus", (0, 1.75, 0.66), (0.32, 0.05, 0.05), E, "The ring of light around the reactor core."),
+            part("board", "main logic board", "cylinder", (0, 2.35, 0), (0.6, 0.06, 0.6), "#1f7a3a", "The green disc mid-stack, beneath the heat sink: processor at the centre, capacitors around it. My brain, essentially."),
+            part("sink", "heat sink", "box", (0, 2.55, 0), (0.7, 0.3, 0.7), "#3b3f45", "Graphite fins above the board drawing heat off the processor. Necessary: I think rather hard, and there's no fan."),
+            part("neck", "neck", "cylinder", (0, 2.85, 0), (0.18, 0.3, 0.18), K, "A soft black neck joint."),
+            part("head", "head", "sphere", (0, 3.3, 0), (0.45, 0.45, 0.45), K, "The head shell, soft black."),
+            part("visor", "visor", "box", (0, 3.35, 0.38), (0.6, 0.12, 0.08), E, "The emerald visor I see you through."),
+            part("cap", "top cap", "cylinder", (0, 3.78, 0), (0.25, 0.08, 0.25), A, "The top cap. From base to top cap, that's all of me."),
+            part("armL", "left arm", "cylinder", (-0.95, 1.9, 0), (0.12, 1.1, 0.12), A, "Left arm.", (0, 0, 15)),
+            part("armR", "right arm", "cylinder", (0.95, 1.9, 0), (0.12, 1.1, 0.12), A, "Right arm.", (0, 0, -15))]}
     if "rocket" in d or "spaceship" in d:
         parts = [part("body", "fuselage", "cylinder", (0, 1.5, 0), (0.5, 3, 0.5), COLORS["white"], "The main body that carries fuel and payload."),
                  part("nose", "nose cone", "cone", (0, 3.4, 0), (0.5, 0.8, 0.5), COLORS["red"], "Cuts through the air on the way up."),
@@ -277,7 +305,8 @@ def offline_build(desc: str) -> dict:
 
 BUILD_PROMPT = """Design a 3D object for a Three.js workshop from this description: "{desc}".
 Return ONLY JSON: {{"name": str, "parts": [{{"id": str, "name": str, "shape": "box|cylinder|sphere|torus|cone",
-"pos": [x,y,z], "size": [a,b,c], "rot": [degX,degY,degZ], "color": "#rrggbb", "desc": "one sentence"}}]}}
+"pos": [x,y,z], "size": [a,b,c], "rot": [degX,degY,degZ], "color": "#rrggbb", "desc": "one sentence",
+"opacity": 1}}]}}
 Size meaning: box=[w,h,d]; cylinder/cone=[radius,height,radius]; sphere=[r,r,r]; torus=[radius,tube,tube].
 Y is up, units are roughly metres, object ~2-4 units across, centred on the origin. 6 to 40 parts, each
 a real, separately named component (so it can be exploded and questioned)."""
@@ -315,7 +344,11 @@ def cmd_build(desc: str, speak=True) -> str:
         return _reply(refusal, speak)
     source = "offline rules"
     try:
-        obj = finalize(extract_json(brain(BUILD_PROMPT.format(desc=desc.replace('"', "'")))))
+        brief = desc
+        if re.search(r"\b(yourself|your own body|your body)\b", desc, re.I):
+            brief = ("a body for JARVIS himself, a refined AI butler: emerald reactor, aluminium housing and foot, "
+                     "soft black parts, a main logic board under a heat sink, a top cap")
+        obj = finalize(extract_json(brain(BUILD_PROMPT.format(desc=brief.replace('"', "'")))))
         source = "the brain"
     except Exception:  # noqa: BLE001 - any brain failure falls back to offline rules
         obj = finalize(offline_build(desc))
@@ -373,9 +406,9 @@ def cmd_ask(text: str, speak=True) -> str:
     if refusal:
         return _reply(refusal, speak)
     t = text.lower().strip().rstrip("?.!")
-    if re.search(r"\b(explode|pull (it )?apart|take (it )?apart)\b", t):
+    if re.search(r"\b(explode|(pull|take|break) (it |this |this thing |that |everything |yourself )?apart)\b", t):
         return cmd_set_exploded(True, speak)
-    if re.search(r"\b(assemble|put (it )?back|reassemble)\b", t):
+    if re.search(r"\b(assemble|put (it |this |yourself |everything )?back|reassemble)\b", t):
         return cmd_set_exploded(False, speak)
     if re.fullmatch(r"(jarvis,? )?undo( that)?", t):
         return cmd_undo(speak)
@@ -435,24 +468,56 @@ def cmd_ask(text: str, speak=True) -> str:
                       "resize, remove parts, explode, assemble or undo offline.", speak)
 
 
+def cmd_workshop(speak=True) -> str:
+    write_json(state_path(), None)
+    return _reply("The bench is yours, sir. Drop a picture on it or share your screen and tell me to build it.", speak)
+
+
+def cmd_render(speak=True) -> str:
+    obj = load_obj()
+    if not obj:
+        return _reply("Nothing on the bench to render, sir.", speak)
+    obj["render_ts"] = time.time()
+    save_obj(obj, push=False)
+    note = "" if load_settings()["render"].get("photoreal_enabled") else \
+        " The photoreal pass needs a paid image service, so it's off; this is the live model, finished."
+    return _reply("Rendering it, sir. And the finished miniature." + note, speak)
+
+
 def route(text: str, speak=True) -> str:
-    t = re.sub(r"^(hey\s+)?jarvis[,.!]?\s*", "", text.strip(), flags=re.I)
-    if re.match(r"(please\s+)?(build|create|design|make me|make a|model)\b", t, re.I):
+    t = re.sub(r"^(hey\s+)?j[ae]rvis[,.!]?\s*", "", text.strip(), flags=re.I)
+    low = t.lower()
+    m = re.search(r"switch (?:your )?brain to (?:claude )?(opus|fable)", low)
+    if m:
         log_turn("you", text)
-        desc = re.sub(r"^(please\s+)?(build|create|design|make me|make a|model)\s*(me\s+)?(an?\s+)?", "", t, flags=re.I)
+        return _reply(cmd_brain(m.group(1)), speak)
+    if re.search(r"\bopen (the )?workshop\b", low):
+        log_turn("you", text)
+        return cmd_workshop(speak)
+    if re.search(r"\brender\b", low):
+        log_turn("you", text)
+        return cmd_render(speak)
+    if re.search(r"take over (the |my )?screen|click (around|for me)|drive (the|my) screen", low):
+        log_turn("you", text)
+        return _reply("I can see a shared screen, sir, but this seat has no screen-control tool, so I can't take "
+                      "it over. I'll talk you through each click instead, and I'd stop at any publish button regardless.", speak)
+    if re.match(r"(please\s+)?(go ahead and\s+)?(build|create|design|make me|make a|model)\b", t, re.I):
+        log_turn("you", text)
+        desc = re.sub(r"^(please\s+)?(go ahead and\s+)?(build|create|design|make me|make a|model)\s*(me\s+)?(an?\s+)?", "", t, flags=re.I)
         return cmd_build(desc or t, speak)
     return cmd_ask(t or text, speak)
 
 
 # --------------------------------------------------------------------------- image -> 3D
 def floorplan_to_object(path: str) -> dict:
-    from PIL import Image  # Pillow
+    from PIL import Image, ImageFilter  # Pillow
     img = Image.open(path).convert("L")
     w, h = img.size
     cells = 48
     scale = cells / max(w, h)
     gw, gh = max(1, round(w * scale)), max(1, round(h * scale))
-    small = img.resize((gw, gh))
+    k = max(3, int(1 / scale) | 1)          # thicken thin lines so they survive downsampling
+    small = img.filter(ImageFilter.MinFilter(min(k, 15))).resize((gw, gh), Image.BOX)
     px = small.load()
     dark = [[px[x, y] < 110 for x in range(gw)] for y in range(gh)]
     world = 8.0 / max(gw, gh)
@@ -477,17 +542,34 @@ def floorplan_to_object(path: str) -> dict:
     return {"name": "floor plan", "parts": parts[:200]}
 
 
+PLAN_PROMPT = """Read the floor plan image at {path}. Rebuild it in 3D for a Three.js workshop.
+Return ONLY JSON in this schema: {{"name": str, "parts": [{{"id": str, "name": str,
+"shape": "box|cylinder|sphere|torus|cone", "pos": [x,y,z], "size": [a,b,c], "rot": [degX,degY,degZ],
+"color": "#rrggbb", "desc": "one sentence", "opacity": 0.05-1}}]}}
+Rules: metres, Y up, plan centred on the origin, ground at y=0. Each room is a thin floor box named after the
+room (e.g. "kitchen floor") plus wall boxes 2.7 m tall and 0.15 m thick named "<room> wall <n>". Doors and
+windows are thin boxes in the walls. Pool is a blue box at y=-0.2. Add a roof box named "roof" with opacity 0.15
+so the inside stays visible. Name every part clearly so it can be changed by voice. 20 to 120 parts.
+Also include "summary": one sentence in a British butler's voice naming the rooms and overall size."""
+
+
 def cmd_image(path: str, kind: str, speak=True) -> str:
     p = Path(path).expanduser().resolve()
     if not p.exists():
         return _reply(f"I can't find that file, sir: {p.name}.", speak)
     obj = None
+    summary = ""
     if "floor" in kind.lower() or "plan" in kind.lower():
         try:
-            obj = floorplan_to_object(str(p))
-            obj["source"] = "plan tracer"
-        except Exception:  # noqa: BLE001
-            obj = None
+            obj = extract_json(brain(PLAN_PROMPT.format(path=p), tools="Read"))
+            summary = obj.pop("summary", "")
+            obj["source"] = "the brain"
+        except Exception:  # noqa: BLE001 - offline: trace the walls instead
+            try:
+                obj = floorplan_to_object(str(p))
+                obj["source"] = "plan tracer"
+            except Exception:  # noqa: BLE001
+                obj = None
     if obj is None:
         try:
             out = brain(f"Read the image file at {p} (a {kind}). " + BUILD_PROMPT.format(
@@ -498,7 +580,8 @@ def cmd_image(path: str, kind: str, speak=True) -> str:
             return _reply(f"I couldn't read that {kind} without my brain, sir. Floor plans I can trace offline.", speak)
     obj = finalize(obj)
     save_obj(obj)
-    return _reply(f"Your {kind} is standing on the bench, sir: {len(obj['parts'])} pieces. Shall I explode it?", speak)
+    return _reply((summary + " " if summary else f"Raising your {kind}, sir: {len(obj['parts'])} pieces. ")
+                  + "Say pull it apart, or shall I change something?", speak)
 
 
 # --------------------------------------------------------------------------- voice memo
@@ -626,7 +709,8 @@ class Handler(BaseHTTPRequestHandler):
             b = load_settings()["brain"]
             return self._send(200, {"object": load_obj(), "chat": read_json(data_dir() / "chat.json", [])[-30:],
                                     "voice": read_json(data_dir() / "voice" / "meta.json", {}),
-                                    "brain": {"current": b["current"], "online": brain_available()}})
+                                    "brain": {"current": b["current"], "online": brain_available(),
+                                              "thinking": BUSY["n"] > 0}})
         if path == "/api/galaxy":
             g = read_json(data_dir() / "galaxy.json", None) or build_galaxy()
             return self._send(200, g)
@@ -649,6 +733,18 @@ class Handler(BaseHTTPRequestHandler):
                 f = data_dir() / f"upload.{ext}"
                 f.write_bytes(raw)
                 return self._send(200, {"reply": cmd_image(str(f), kind)})
+            if path == "/api/look":
+                f = data_dir() / "screen.png"
+                f.write_bytes(raw)
+                q = self.headers.get("X-Text", "What's on my screen?")[:500]
+                log_turn("you", q)
+                if re.search(r"\b(build|make|model|3d)\b", q, re.I):
+                    return self._send(200, {"reply": cmd_image(str(f), "screen capture")})
+                try:
+                    ans = brain(f"{PERSONA}\nRead the screenshot at {f}. Sir asks: \"{q}\"", tools="Read")
+                except Exception:  # noqa: BLE001
+                    ans = "I can see your screen, sir, but my brain isn't answering just now."
+                return self._send(200, {"reply": _reply(ans, True)})
             body = json.loads(raw or b"{}")
             text = str(body.get("text", ""))[:2000]
             if path == "/api/say":
@@ -657,6 +753,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, {"reply": cmd_set_exploded(True)})
             if path == "/api/assemble":
                 return self._send(200, {"reply": cmd_set_exploded(False)})
+            if path == "/api/render":
+                return self._send(200, {"reply": cmd_render()})
             if path == "/api/undo":
                 return self._send(200, {"reply": cmd_undo()})
             if path == "/api/galaxy":
@@ -723,6 +821,14 @@ def cmd_selftest() -> int:
     check("guardrail refuses to send", lambda: "won't send" in cmd_ask("email this to the team", speak=False))
     check("Fable cannot be switched on without the unlock",
           lambda: "locked" in cmd_brain("fable") and load_settings()["brain"]["current"] == "opus")
+
+    check("video demo: build yourself a body, ask about the logic board",
+          lambda: route("Jarvis, go ahead and build yourself a body", speak=False) and
+          "heat sink" in route("what is the main logic board?", speak=False))
+    check("video demo: voice brain switch stays locked, open the workshop, render",
+          lambda: "locked" in route("Jarvis, switch your brain to Fable 5.2", speak=False) and
+          "bench is yours" in route("Jarvis, open the workshop", speak=False) and load_obj() is None and
+          route("build a chair", speak=False) and "Rendering" in route("go ahead and render it", speak=False))
 
     def plan_and_server():
         from PIL import Image, ImageDraw

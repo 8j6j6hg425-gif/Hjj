@@ -23,6 +23,14 @@
   button:hover { border-color:var(--cyan); }
   button.mic.live { background:var(--cyan); color:#001; }
   #tip { position:absolute; pointer-events:none; background:#000c; border:1px solid var(--line); padding:4px 8px; border-radius:4px; font-size:12px; display:none; }
+  .lbl { position:absolute; transform:translate(-50%,-50%); font-size:10px; color:#e6f6ff; background:#0009; padding:1px 5px; border-radius:3px; pointer-events:none; white-space:nowrap; }
+  #labels { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  #thinking { position:absolute; left:12px; top:8px; font-size:12px; color:var(--cyan); display:none; }
+  #thinking::before { content:""; display:inline-block; width:8px; height:8px; border-radius:50%; background:var(--cyan); margin-right:6px; animation:pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity:.2; } }
+  #renderbox { position:fixed; inset:0; background:#000c; display:none; align-items:center; justify-content:center; flex-direction:column; gap:10px; z-index:5; padding:16px; }
+  #renderbox img { max-width:min(1000px,100%); max-height:80vh; border:1px solid var(--line); border-radius:8px; }
+  #screenpv { position:absolute; right:12px; top:8px; width:160px; border:1px solid var(--cyan); border-radius:4px; display:none; }
   #partinfo { position:absolute; left:12px; bottom:12px; right:12px; background:#000a; border:1px solid var(--line); border-radius:6px; padding:8px 10px; display:none; }
   #chat { flex:1; overflow:auto; padding:10px 12px; display:flex; flex-direction:column; gap:8px; }
   .msg { padding:7px 10px; border-radius:8px; max-width:92%; white-space:pre-wrap; }
@@ -53,13 +61,16 @@
   </section>
   <section>
     <h2 id="benchname">Workshop</h2>
-    <div class="view" id="workshop"><div id="partinfo"></div></div>
+    <div class="view" id="workshop"><div id="labels"></div><div id="thinking"></div><video id="screenpv" muted playsinline></video><div id="partinfo"></div></div>
     <div class="tools">
       <button data-act="explode">Explode</button>
       <button data-act="assemble">Assemble</button>
       <button data-act="undo">Undo</button>
       <label><button type="button" id="uploadbtn">Floor plan → 3D</button>
         <input type="file" id="upload" accept="image/*" hidden></label>
+      <button data-act="render">Render</button>
+      <button id="labelsbtn">Labels</button>
+      <button id="sharebtn">Share screen</button>
       <button id="savepic">Save picture</button>
     </div>
   </section>
@@ -75,6 +86,7 @@
   </section>
 </main>
 <audio id="voice" preload="none"></audio>
+<div id="renderbox"><div>The finished miniature, sir.</div><img id="renderimg" alt="Rendered miniature of the model on the bench"><div><button id="rsave">Save picture</button> <button id="rclose">Close</button></div></div>
 <script type="module">
 import * as THREE from './vendor/three.module.js';
 import { OrbitControls } from './vendor/OrbitControls.js';
@@ -138,7 +150,7 @@ W.scene.add(new THREE.HemisphereLight(0xcfe8ff, 0x101820, 1.1));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(5, 8, 6); W.scene.add(sun);
 const grid = new THREE.GridHelper(12, 24, 0x1f4a6a, 0x10283a); grid.position.y = -0.01; W.scene.add(grid);
 const bench = new THREE.Group(); W.scene.add(bench);
-let objKey = '', meshes = [], explodeT = 0, explodeTarget = 0;
+let objKey = '', meshes = [], explodeT = 0, explodeTarget = 0, benchName = null, showLabels = false, lastRender = 0, benchBox = {d:4, mid:new THREE.Vector3(), minY:0};
 const D = Math.PI / 180;
 function geom(p) {
   const [a, b, c] = p.size;
@@ -155,18 +167,32 @@ function showObject(o) {
   if (o) explodeTarget = o.exploded ? 1 : 0;
   $('#benchname').textContent = o ? `Workshop · ${o.name} · ${o.parts.length} parts` : 'Workshop';
   if (key === objKey) return;
-  objKey = key; bench.clear(); meshes = [];
+  const fresh = !o || !meshes.length || o.name !== benchName;
+  objKey = key; bench.clear(); meshes = []; $('#labels').innerHTML = '';
+  benchName = o && o.name;
   if (!o) return;
-  for (const p of o.parts) {
+  o.parts.forEach((p, i) => {
     const glow = /core|light|glow|lens/i.test(p.name);
     const m = new THREE.Mesh(geom(p), new THREE.MeshStandardMaterial({color:p.color, metalness:.55, roughness:.35,
-      emissive: glow ? p.color : 0x000000, emissiveIntensity: glow ? .8 : 0}));
+      emissive: glow ? p.color : 0x000000, emissiveIntensity: glow ? .8 : 0,
+      transparent: p.opacity < 1, opacity: p.opacity, depthWrite: p.opacity >= 1}));
     m.rotation.set(p.rot[0] * D, p.rot[1] * D, p.rot[2] * D);
-    m.userData = p; bench.add(m); meshes.push(m);
-  }
+    m.castShadow = m.receiveShadow = true;
+    m.userData = p; m.userData.born = performance.now() + (fresh ? i * 90 : 0);
+    bench.add(m); meshes.push(m);
+    const l = document.createElement('div'); l.className = 'lbl'; l.textContent = p.name; $('#labels').append(l); m.userData.lbl = l;
+  });
+  if (!fresh) return;
   // frame the new object
-  const r = Math.max(...o.parts.map(p => Math.hypot(...p.pos) + Math.max(...p.size)));
-  W.camera.position.set(r * 2.6, r * 2.1, r * 3.8); W.controls.target.set(0, 0, 0);
+  const box = new THREE.Box3();
+  for (const m of meshes) { m.position.set(...m.userData.pos); m.scale.setScalar(1); m.updateMatrixWorld(); box.expandByObject(m); }
+  const size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+  const d = Math.max(size.x, size.y, size.z, 0.5);
+  W.controls.target.copy(mid);
+  W.camera.position.set(mid.x + d * 0.9, mid.y + d * 0.8, mid.z + d * 1.4);
+  W.camera.near = d / 200; W.camera.far = d * 50; W.camera.updateProjectionMatrix();
+  grid.scale.setScalar(Math.max(1, d / 8)); grid.position.y = box.min.y - 0.01;
+  benchBox = {d, mid, minY: box.min.y};
 }
 W.renderer.domElement.addEventListener('click', e => {
   const r = W.renderer.domElement.getBoundingClientRect();
@@ -178,7 +204,16 @@ W.renderer.domElement.addEventListener('click', e => {
 
 function loop() {
   explodeT += (explodeTarget - explodeT) * 0.08;
-  for (const m of meshes) { const p = m.userData; m.position.set(p.pos[0] + p.explode[0] * explodeT, p.pos[1] + p.explode[1] * explodeT, p.pos[2] + p.explode[2] * explodeT); }
+  const now = performance.now(), w = W.el.clientWidth, h = W.el.clientHeight, v = new THREE.Vector3();
+  const labelsOn = showLabels || explodeT > 0.5;
+  for (const m of meshes) {
+    const p = m.userData, k = Math.min(1, Math.max(0, (now - p.born) / 350));
+    m.visible = k > 0; m.scale.setScalar(0.01 + 0.99 * (1 - Math.pow(1 - k, 3)));
+    m.position.set(p.pos[0] + p.explode[0] * explodeT, p.pos[1] + p.explode[1] * explodeT + (1 - k) * 0.6, p.pos[2] + p.explode[2] * explodeT);
+    const show = labelsOn && meshes.length <= 60 && k === 1;
+    p.lbl.style.display = show ? 'block' : 'none';
+    if (show) { v.copy(m.position).project(W.camera); p.lbl.style.left = ((v.x + 1) / 2 * w) + 'px'; p.lbl.style.top = ((1 - v.y) / 2 * h) + 'px'; }
+  }
   for (const v of [G, W]) { v.controls.update(); v.renderer.render(v.scene, v.camera); }
   requestAnimationFrame(loop);
 }
@@ -200,6 +235,10 @@ async function refresh() {
   showObject(s.object); renderChat(s.chat);
   $('#brainpill').textContent = `brain: ${s.brain.current}${s.brain.online ? '' : ' (offline rules)'}`;
   $('#brainpill').classList.toggle('on', s.brain.online);
+  $('#thinking').style.display = (s.brain.thinking || busy) ? 'block' : 'none';
+  $('#thinking').textContent = (s.brain.current === 'fable' ? 'Fable' : 'Opus') + ' is thinking';
+  if (s.object && s.object.render_ts && s.object.render_ts !== lastRender) { if (lastRender !== 0) renderMiniature(); lastRender = s.object.render_ts; }
+  else if (lastRender === 0) lastRender = (s.object && s.object.render_ts) || -1;
   const v = s.voice || {};
   $('#voicepill').textContent = v.ok ? `voice: ${v.engine}` : 'voice: off';
   $('#voicepill').classList.toggle('on', !!v.ok);
@@ -214,7 +253,10 @@ async function send(text) {
   if (!text.trim() || busy) return;
   busy = true; $('#t').value = ''; $('#t').placeholder = 'JARVIS is thinking…';
   const d = document.createElement('div'); d.className = 'msg you'; d.textContent = text; $('#chat').append(d);
-  try { await api('/api/say', {text}); } finally { busy = false; $('#t').placeholder = 'Ask JARVIS…'; refresh(); }
+  try {
+    if (screenStream && /\b(screen|look|see)\b/i.test(text) && !/take over/i.test(text)) await look(text);
+    else await api('/api/say', {text});
+  } finally { busy = false; $('#t').placeholder = 'Ask JARVIS…'; refresh(); }
 }
 $('#f').addEventListener('submit', e => { e.preventDefault(); send($('#t').value); });
 document.querySelectorAll('[data-act]').forEach(b => b.onclick = () => api('/api/' + b.dataset.act, {}).then(refresh));
@@ -225,6 +267,45 @@ $('#upload').onchange = async e => {
   await fetch('/api/image', {method:'POST', headers:{'X-Kind':'floor plan', 'X-Ext':(f.name.split('.').pop() || 'png')}, body:f});
   refresh();
 };
+// Render: shadows, warm key light, a plinth, captured at 2x as the finished miniature.
+W.renderer.shadowMap.enabled = true; sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+Object.assign(sun.shadow.camera, {left:-10, right:10, top:10, bottom:-10}); sun.shadow.camera.updateProjectionMatrix();
+function renderMiniature() {
+  const R = benchBox.d * 0.8, T = benchBox.d * 0.03;
+  const plinth = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.04, T, 64), new THREE.MeshStandardMaterial({color:0xe9e4da, roughness:.9}));
+  plinth.position.set(benchBox.mid.x, benchBox.minY - T / 2 - 0.02, benchBox.mid.z);
+  const sc = sun.shadow.camera, e = benchBox.d; Object.assign(sc, {left:-e, right:e, top:e, bottom:-e, far:e * 6});
+  sun.position.set(benchBox.mid.x + e, benchBox.mid.y + e * 1.6, benchBox.mid.z + e * 1.2); sun.target.position.copy(benchBox.mid); sun.target.updateMatrixWorld(); sc.updateProjectionMatrix(); plinth.receiveShadow = true; W.scene.add(plinth);
+  const bg = W.scene.background; W.scene.background = new THREE.Color(0x1b2430); grid.visible = false;
+  for (const m of meshes) m.userData.lbl.style.display = 'none';
+  const w = W.el.clientWidth, h = W.el.clientHeight; W.renderer.setPixelRatio(2); W.renderer.setSize(w, h, false);
+  W.renderer.render(W.scene, W.camera);
+  $('#renderimg').src = W.renderer.domElement.toDataURL('image/png');
+  W.renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); W.renderer.setSize(w, h, false);
+  W.scene.remove(plinth); W.scene.background = bg; grid.visible = true;
+  $('#renderbox').style.display = 'flex';
+}
+$('#rclose').onclick = () => $('#renderbox').style.display = 'none';
+$('#rsave').onclick = () => { const a = document.createElement('a'); a.href = $('#renderimg').src; a.download = 'jarvis-miniature.png'; a.click(); };
+$('#labelsbtn').onclick = () => { showLabels = !showLabels; };
+
+// Share screen: JARVIS can look at it when asked ("what's on my screen?", "build what's on my screen").
+let screenStream = null;
+$('#sharebtn').onclick = async () => {
+  if (screenStream) { screenStream.getTracks().forEach(t => t.stop()); screenStream = null; $('#screenpv').style.display = 'none'; $('#sharebtn').textContent = 'Share screen'; return; }
+  try { screenStream = await navigator.mediaDevices.getDisplayMedia({video:true}); } catch { return; }
+  const v = $('#screenpv'); v.srcObject = screenStream; v.style.display = 'block'; v.play();
+  $('#sharebtn').textContent = 'Stop sharing';
+  screenStream.getVideoTracks()[0].onended = () => { screenStream = null; v.style.display = 'none'; $('#sharebtn').textContent = 'Share screen'; };
+  const d = document.createElement('div'); d.className = 'msg jarvis'; d.textContent = 'I can see your screen now, sir. Ask me to look any time.'; $('#chat').append(d);
+};
+async function look(text) {
+  const v = $('#screenpv'), c = document.createElement('canvas');
+  c.width = v.videoWidth; c.height = v.videoHeight; c.getContext('2d').drawImage(v, 0, 0);
+  const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+  await fetch('/api/look', {method:'POST', headers:{'X-Text':text.replace(/[^\x20-\x7e]/g, '')}, body:blob});
+}
+
 $('#savepic').onclick = () => { W.renderer.render(W.scene, W.camera); const a = document.createElement('a'); a.href = W.renderer.domElement.toDataURL('image/png'); a.download = 'jarvis-workshop.png'; a.click(); };
 
 // Mic in: the browser only listens. JARVIS's voice always comes from the server.

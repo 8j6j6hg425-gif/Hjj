@@ -15,7 +15,7 @@ python3 jarvis.py image plan.png "floor plan"
 python3 jarvis.py turn memo.txt      # audio needs a local `whisper`; text memos always work
 python3 jarvis.py say "Good evening, sir."
 python3 jarvis.py brain status|opus|fable
-python3 jarvis.py selftest           # 10 checks, runs offline in a temp folder
+python3 jarvis.py selftest           # 12 checks, runs offline in a temp folder
 ```
 
 **Panel:** brain map (3D star map of your files, hover for names), the Workshop (click a part for its
@@ -33,3 +33,21 @@ The voice is never claimed as spoken when it wasn't.
 **Guardrails:** anything that would send, post, publish, pay or sign up is refused with an offer to draft it.
 Fable stays locked until `brain.allow_fable` is true and `brain.fable_model` is set, and JARVIS never flips
 that itself. The paid photoreal render is off.
+
+## The video's demos, by voice or typed in the panel
+
+| Say | What happens |
+|---|---|
+| "Jarvis, switch your brain to Fable 5.2" | Switches only if you've unlocked Fable in settings.json; otherwise says it's locked |
+| "Jarvis, go ahead and build yourself a body" | Builds JARVIS's own body: emerald reactor, aluminium, soft black, logic board, heat sink |
+| "Change the reactor housing to red" | Recolours that part |
+| "Pull this thing apart" / "Put it back together" | Exploded view with labels / reassembled |
+| "What is the main logic board?" | Describes the part |
+| "Jarvis, open the workshop" | Clears the bench for a picture, a screen share or a description |
+| Floor plan → 3D (button) | The brain reads the plan and names every room, with a see-through roof; offline, it traces the walls |
+| "Remove the stairs", "make the living room bigger", "add flowers and a palm by the pool" | The brain edits the model |
+| "Render it" | Finished miniature on a plinth, with shadows; Save picture keeps it |
+| Share screen, then "what's on my screen?" or "build what's on my screen" | JARVIS looks at a frame of your shared screen |
+| "Take over the screen" | Declined: this seat has no screen-control tool, so JARVIS talks you through it instead |
+
+Parts appear one by one as a build lands, and "Opus is thinking" shows while the brain works.
