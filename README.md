@@ -34,6 +34,19 @@ npm start            # http://localhost:8787
 
 **Vibe directing.** After the script exists, you refine it by talking to the Director, for example "make the lighthouse scene scarier", "give Maya more lines", "set it in a ski lodge", "rename Alex to Sam", "make it 3 episodes", or "add a twist". Each instruction is an **in-place edit** of the matching scenes. Titles, characters and the rest of the series stay consistent; only "new take" rebuilds. Changed episodes re-render automatically. Copyrighted worlds are refused with an original alternative.
 
+## Scene swap (tool)
+
+`tools/scene-swap` edits a real clip on a timeline (swap the person, voice, wall, objects or location) and lays the result out above the original footage, 1080×1920. It uses the HappyWan (Wan 4.0) `video-edit` model through WaveSpeed. It is a separate command-line tool and does not go through the app's consent flow, so only use footage of adults who agreed to it.
+
+```bash
+# Preview the prompt and estimated price (free, nothing is uploaded)
+node tools/scene-swap/index.mjs --video clip.mp4 --plan tools/scene-swap/plan.example.json
+# Run it (paid)
+WAVESPEED_API_KEY=... node tools/scene-swap/index.mjs --video clip.mp4 --plan my-plan.json --out swap.mp4 --yes
+```
+
+Needs `ffmpeg` with `drawtext`. Clips must be 2–45 seconds; longer ones are cut to the first 45. `--resume <id>` collects an edit that was already paid for, and `--edited ai.mp4` builds the split screen from a video edited elsewhere.
+
 ## Languages
 
 English, Español, Français, Deutsch, Português, 日本語, 한국어, 普通话 (Mandarin), 粵語 (Cantonese). Pick the language at onboarding or from the header. The choice applies to the UI, the Director's questions and writing, scripts and dialogue, on-screen titles and credits, text-to-speech voices (per-language BCP-47, with Cantonese as `zh-HK`) and voice transcription.

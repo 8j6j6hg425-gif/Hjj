@@ -1,0 +1,26 @@
+{
+  "title": "Nothing is real now:",
+  "resolution": "720p",
+  "generateAudio": true,
+  "keep": "Keep the performer's timing, gestures, lip movement, spoken words and the camera framing exactly as in the source video. Photorealistic, natural handheld phone footage.",
+  "edits": [
+    { "at": 0, "prompt": "The room becomes a bright, tidy apartment with a wooden bookshelf, sheer curtains and a round paper ceiling lamp." },
+    { "at": 6, "prompt": "The performer becomes a fictional adult woman with long dark hair, wearing the same clothes. Her voice becomes a natural female voice." },
+    { "at": 14, "prompt": "As the performer gestures at the wall, it turns dark charcoal." },
+    { "at": 17, "prompt": "A framed abstract painting appears on the wall where the performer points." },
+    { "at": 19, "prompt": "A lit floor lamp appears beside the painting." },
+    { "at": 22, "prompt": "The location becomes a dense forest at night, very dark." },
+    { "at": 26, "prompt": "The forest switches to daytime with sunbeams through the trees." },
+    { "at": 37, "prompt": "The location becomes a cosy bedroom with an unmade bed and soft window light." }
+  ],
+  "captions": [
+    { "from": 0, "to": 6, "text": "You can change anything you want." },
+    { "from": 6, "to": 14, "text": "I can change who I am." },
+    { "from": 14, "to": 17, "text": "I can change my wall." },
+    { "from": 17, "to": 19, "text": "I can add a painting here." },
+    { "from": 19, "to": 22, "text": "I can add a lamp here." },
+    { "from": 22, "to": 26, "text": "I can change the location." },
+    { "from": 26, "to": 37, "text": "Let's make it daytime." },
+    { "from": 37, "to": 45, "text": "And make it look so real." }
+  ]
+}
